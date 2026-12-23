@@ -461,7 +461,7 @@ def apply_kuchipaku_v4(
             erased,
             cur_sprite,
             center_xy=(cx, cy),
-            target_w=mw * 1.15,
+            target_w=min(mw * 1.05, 58.0),
             angle_deg=total_tilt,
         )
         writer.write(composed)

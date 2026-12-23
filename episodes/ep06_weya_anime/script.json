@@ -55,7 +55,7 @@
       "use_face_lock": true,
       "native_s2v": false,
       "pan_9x16": "center",
-      "kuchipaku_mouth_box": [596, 302, 60, 38],
+      "kuchipaku_mouth_box": [588, 300, 74, 42],
       "kuchipaku_base_tilt_deg": 0.0,
       "emotion": "surprised",
       "seed": 6103,

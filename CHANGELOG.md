@@ -3,6 +3,11 @@
 All notable changes to **KoKo Studio Pipeline** (`studio.py` & `koko_studio/`) are documented here.
 Routine episode scripts and backlog status updates are tracked in `BACKLOG.md` and `SESSION_STATE.md`.
 
+## [5.3.6] - 2026-12-24
+
+### Fixed
+- `koko_studio/kuchipaku.py` & `episodes/ep06_weya_anime/script.json`: decoupled skin-plane erase width from drawn mouth sprite width (capped at 58px) and widened Shot 3 erase box to `[588, 300, 74, 42]`, eliminating the last 8px smile-corner artifact at 00:23–00:25.
+
 ## [5.3.5] - 2026-12-24
 
 ### Fixed
