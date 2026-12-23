@@ -28,7 +28,7 @@
       "native_s2v": false,
       "pan_9x16": "center",
       "kuchipaku_mouth_box": [644, 284, 48, 30],
-      "kuchipaku_base_tilt_deg": 8.0,
+      "kuchipaku_base_tilt_deg": -8.0,
       "seed": 6101,
       "duration_sec": 5.5
     },
@@ -55,7 +55,7 @@
       "use_face_lock": true,
       "native_s2v": false,
       "pan_9x16": "center",
-      "kuchipaku_mouth_box": [599, 293, 50, 34],
+      "kuchipaku_mouth_box": [597, 304, 54, 38],
       "kuchipaku_base_tilt_deg": 0.0,
       "emotion": "surprised",
       "seed": 6103,
@@ -99,7 +99,7 @@
       "end_card": true,
       "pan_9x16": "center",
       "kuchipaku_mouth_box": [650, 291, 48, 30],
-      "kuchipaku_base_tilt_deg": 6.0,
+      "kuchipaku_base_tilt_deg": -6.0,
       "emotion": "warm",
       "seed": 6106,
       "duration_sec": 5.5

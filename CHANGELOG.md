@@ -3,6 +3,14 @@
 All notable changes to **KoKo Studio Pipeline** (`studio.py` & `koko_studio/`) are documented here.
 Routine episode scripts and backlog status updates are tracked in `BACKLOG.md` and `SESSION_STATE.md`.
 
+## [5.3.4] - 2026-12-24
+
+### Improved
+- Upgraded `koko_studio/kuchipaku.py` to **Kuchipaku v4.1**:
+  - Replaced sequential PyrLK with zero-drift Frame-0 anchored `cv2.findTransformECC(MOTION_EUCLIDEAN)` rigid tracking (eliminates drift & blink pull, tracks true head rotation angle).
+  - Expanded rotated Skin-Plane Erase to 1.55x with solid 100% inner plateau so original static mouth never peeks through.
+  - Added Frame-0 reference palette sampler & delicate hand-drawn anime mouth renderer (thin tapered upper lip, soft lower lip, matching KoKo's watercolor art).
+
 ## [5.3.3] - 2026-12-23
 
 ### Fixed
