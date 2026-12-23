@@ -4,7 +4,7 @@
   "subtitle_cover_tc": "冬日暖心小劇場",
   "publish_date": "20270201",
   "mode": "anime",
-  "lang": "zh-TW",
+  "lang": "ja-JP",
   "hero_ref_shot": 1,
   "bgm": {
     "instrument": "piano",
@@ -18,7 +18,7 @@
     {
       "shot_id": 1,
       "subtitle_tc": "外頭風好大喔，快進來喝杯熱可可吧！",
-      "tts_text": "外头风好大哦，快进来喝杯热可可吧！",
+      "tts_text": "外は風がすごく強いね。早く入って、温かいココアを飲もうよ！",
       "keyframe_prompt": "high-budget Japanese 2D anime key visual, Kyoto Animation warm lighting, cute 17yo calico cat-ear girl KoKo in cream cardigan holding a steaming mug of hot cocoa in a cozy wooden cafe, soft winter sunlight through window, clean cel shading",
       "video_prompt": "gentle 2D anime subtle hair sway, rising steam from hot cocoa mug, soft blinking, warm cozy cafe atmosphere",
       "use_face_lock": false,
@@ -33,7 +33,7 @@
     {
       "shot_id": 2,
       "subtitle_tc": "綿密的棉花糖慢慢融化，光看就好療癒！",
-      "tts_text": "绵密的棉花糖慢慢融化，光看就好疗愈！",
+      "tts_text": "ふわふわのマシュマロがゆっくり溶けていくの、見てるだけで癒やされるね！",
       "keyframe_prompt": "high-budget Japanese 2D anime food illustration close-up, ceramic mug of rich hot cocoa topped with melting white marshmallows on wooden table, rising warm steam, sparkling warm highlights, Makoto Shinkai style",
       "video_prompt": "gentle 2D anime slow zoom on steaming hot cocoa with marshmallows softly bobbing, cozy warm sparkles",
       "use_face_lock": false,
@@ -46,7 +46,7 @@
     {
       "shot_id": 3,
       "subtitle_tc": "今天也辛苦了，記得好好照顧自己喔！",
-      "tts_text": "今天也辛苦了，记得好好照顾自己哦！",
+      "tts_text": "今日もお疲れさま。ちゃんと自分のことも大切にしてね！",
       "face_edit_prompt": "Keep the exact same 2D anime calico cat-ear girl KoKo, now smiling warmly with gentle eyes closed slightly, both hands wrapped around the warm mug, soft sunset window glow",
       "video_prompt": "gentle 2D anime warm breathing motion, subtle cat ear twitch, cozy golden sunlight",
       "use_face_lock": true,

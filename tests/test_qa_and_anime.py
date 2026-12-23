@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from koko_studio.characters import CHARACTER_PROFILES, get_character_for_mode
 from koko_studio.config import VOICE_REFS, resolve_voice_ref
 from koko_studio.qa_gate import text_similarity
 from koko_studio.schema import EpisodeScript
@@ -12,9 +13,28 @@ def test_load_ep08_anime_template():
     script = EpisodeScript.load(ep_dir)
     assert script.episode_id == "ep08_anime_template"
     assert script.mode == "anime"
+    assert script.lang == "ja-JP"
     assert script.validate() == []
     assert script.shots[0].kuchipaku_mouth_box == [590, 395, 68, 42]
     assert script.shots[0].emotion == "warm"
+
+
+def test_character_profiles_and_dual_track_guard():
+    assert get_character_for_mode("anime").default_lang == "ja-JP"
+    assert get_character_for_mode("liveaction").default_lang == "zh-TW"
+    assert "koko_anime" in CHARACTER_PROFILES and "koko_liveaction" in CHARACTER_PROFILES
+
+    bad_script = EpisodeScript.from_dict(
+        {
+            "episode_id": "ep_mismatch",
+            "title_tc": "測試",
+            "mode": "anime",
+            "lang": "zh-TW",
+            "shots": [{"shot_id": 1, "subtitle_tc": "測試"}],
+        }
+    )
+    warnings = bad_script.validate()
+    assert any("Dual-track rule mismatch" in w for w in warnings)
 
 
 def test_emotion_voice_ref_fallback():

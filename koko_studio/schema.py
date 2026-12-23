@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
+from koko_studio.characters import EXPECTED_LANG_FOR_MODE
 from koko_studio.config import FORBIDDEN_CAMERA_KEYWORDS
 
 ModeType = Literal["liveaction", "anime"]
@@ -101,6 +102,14 @@ class EpisodeScript:
 
         seen_ids: set[int] = set()
         warnings: list[str] = []
+
+        # Official KoKo Studio Dual-Track Rule: anime -> ja-JP, liveaction -> zh-TW
+        expected_lang = EXPECTED_LANG_FOR_MODE.get(self.mode)
+        if expected_lang and self.lang != expected_lang:
+            warnings.append(
+                f"Dual-track rule mismatch: mode='{self.mode}' normally uses lang='{expected_lang}', "
+                f"but got lang='{self.lang}' (see docs/BRAND_AND_STYLES.md)."
+            )
         for s in self.shots:
             if s.shot_id in seen_ids:
                 raise ValueError(f"Duplicate shot_id: {s.shot_id}")

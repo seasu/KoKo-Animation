@@ -2,11 +2,11 @@
 
 Zero-Cost Cloud AI 短影音全自動製片工作流（基於 [Modal.com](https://modal.com) Serverless GPU 與持久化 Volume `anime-studio-cache`），一源雙出 **16:9 橫屏（YouTube / B站）** 與 **9:16 豎屏（Shorts / Reels / TikTok）** 廣電級 MP4 母帶。
 
-支援雙路線：
-- **Live-Action S2V（實拍真人對嘴）**：`Z-Image-Turbo` + `Qwen-Image-Edit` + `Qwen3-TTS-Base`（台灣真人女聲）+ `ACE-Step 1.5 XL Turbo` + `Wan2.2-S2V-14B` + `Wan2.2-TI2V-5B` + CPU FFmpeg 母帶合成。
-- **2D Anime（Zero-GPU Kuchipaku v4）**：全走 `Wan2.2-TI2V-5B` + 純 CPU OpenCV 真實畫風口型引擎（`/vol/voices/koko_mouth_sprites.npz`）。
+支援雙路線（詳見 [docs/BRAND_AND_STYLES.md](docs/BRAND_AND_STYLES.md)）：
+- **2D 動漫線（`anime` · 日文配音 `ja-JP`）**：以 [koko_char_ref.jpg](assets/koko_char_ref.jpg) 鎖定角色，全走 `Wan2.2-TI2V-5B` + 純 CPU OpenCV 口型引擎（`/vol/voices/koko_mouth_sprites.npz`）。角色卡：[koko_anime.md](docs/characters/koko_anime.md)。
+- **實拍真人線（`liveaction` · 台灣中文配音 `zh-TW`）**：`Z-Image-Turbo` + `Qwen-Image-Edit` + `Qwen3-TTS-Base`（台灣真人女聲）+ `ACE-Step 1.5 XL Turbo` + `Wan2.2-S2V-14B` + `Wan2.2-TI2V-5B` + CPU FFmpeg 母帶合成。角色卡：[koko_liveaction.md](docs/characters/koko_liveaction.md)。
 
-完整技術架構、模型成本表與實戰避坑細節請參閱 [docs/PIPELINE_V5_SPEC.md](docs/PIPELINE_V5_SPEC.md)。
+完整技術架構請參閱 [docs/PIPELINE_V5_SPEC.md](docs/PIPELINE_V5_SPEC.md)，集數排程與待辦請參閱 [BACKLOG.md](BACKLOG.md)。
 
 ---
 
