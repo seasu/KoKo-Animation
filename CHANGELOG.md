@@ -3,6 +3,14 @@
 All notable changes to **KoKo Studio Pipeline** (`studio.py` & `koko_studio/`) are documented here.
 Routine episode scripts and backlog status updates are tracked in `BACKLOG.md` and `SESSION_STATE.md`.
 
+## [5.1.0] - 2026-12-23
+
+### Added
+- Zero-cost multi-platform social publishing subsystem (`publish.py`, `koko_studio/publish_schema.py`, `koko_studio/publisher/*`, `docs/PUBLISHING_SPEC.md`):
+  - **Phase 1**: YouTube Data API v3 (16:9 + `#Shorts` + native `publishAt` scheduling + playlist routing), Facebook Page Reels (Meta Graph API with IG cross-post support), and Threads API.
+  - **Phase 2**: X.com Free Tier (native MP4 video + anti-throttling auto-reply YouTube link) and Bluesky AT Protocol native video.
+  - Idempotent `publish_log.json` anti-duplicate guard, `--init-config` auto-copy generator, and `--dry-run` zero-cost preview.
+
 ## [5.0.0] - 2026-12-23
 
 ### Added

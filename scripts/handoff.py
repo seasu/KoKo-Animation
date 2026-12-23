@@ -71,7 +71,12 @@ def run_checks() -> bool:
         print(f"[OK] Version synced: {v1}")
 
     # 2. Syntax check
-    py_files = [str(ROOT / "studio.py")] + [str(p) for p in (ROOT / "koko_studio").glob("*.py")] + [str(p) for p in (ROOT / "scripts").glob("*.py")]
+    py_files = (
+        [str(ROOT / "studio.py"), str(ROOT / "publish.py")]
+        + [str(p) for p in (ROOT / "koko_studio").glob("*.py")]
+        + [str(p) for p in (ROOT / "koko_studio" / "publisher").glob("*.py")]
+        + [str(p) for p in (ROOT / "scripts").glob("*.py")]
+    )
     proc = subprocess.run([sys.executable, "-m", "py_compile", *py_files], capture_output=True, text=True)
     if proc.returncode != 0:
         print(f"[FAIL] py_compile error:\n{proc.stderr}")
@@ -91,21 +96,26 @@ def run_checks() -> bool:
     elif "No module named pytest" in test_proc.stderr:
         inline = (
             "import tempfile, pathlib, tests.test_schema as ts, tests.test_text_utils as tt, "
-            "tests.test_video_audio_utils as tv, tests.test_qa_and_anime as tq; "
+            "tests.test_video_audio_utils as tv, tests.test_qa_and_anime as tq, "
+            "tests.test_publisher as tp; "
             "ts.test_load_ep07_template(); ts.test_pitfall1_camera_keyword_warning(); "
             "tt.test_tw_pronunciation_guards(); tt.test_wrap_subtitle_9x16_max_10_chars(); "
             "tt.test_build_ass_subtitles_both_aspects(); tv.test_compute_s2v_num_clip_pitfall3(); "
             "tv.test_s2v_1x_sync_never_uses_setpts_slowdown(); tv.test_9x16_smart_framing(); "
             "tv.test_sidechain_mix_filter(); tv.test_wan22_sdpa_patch_idempotent(pathlib.Path(tempfile.mkdtemp())); "
             "tq.test_load_ep08_anime_template(); tq.test_character_profiles_and_dual_track_guard(); "
-            "tq.test_emotion_voice_ref_fallback(); tq.test_qa_text_similarity()"
+            "tq.test_emotion_voice_ref_fallback(); tq.test_qa_text_similarity(); "
+            "tp.test_publish_config_dual_track_generation(pathlib.Path(tempfile.mkdtemp())); "
+            "tp.test_publish_log_idempotency(pathlib.Path(tempfile.mkdtemp())); "
+            "tp.test_youtube_metadata_schedule_forces_private(); "
+            "tp.test_x_post_strips_external_url_and_puts_in_reply()"
         )
         p2 = subprocess.run([sys.executable, "-c", inline], cwd=str(ROOT), env={**subprocess.os.environ, "PYTHONPATH": str(ROOT)}, capture_output=True, text=True)
         if p2.returncode != 0:
             print(f"[FAIL] Unit tests failed:\n{p2.stderr}")
             ok = False
         else:
-            print("[OK] All 14 unit tests passed (built-in runner)")
+            print("[OK] All 18 unit tests passed (built-in runner)")
     else:
         print(f"[FAIL] pytest failed:\n{test_proc.stdout}\n{test_proc.stderr}")
         ok = False

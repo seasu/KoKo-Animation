@@ -31,6 +31,8 @@
 - [ ] **匯入舊電腦歷史檔案**：明天把舊電腦的 `ep01`–`ep06` 原始 `script.json` 同步進本 Repo 留存版本紀錄。
 
 ### 中優先（P1）
+- [x] **自動社群發佈引擎 v5.1.0**（`publish.py` + `docs/PUBLISHING_SPEC.md`：YouTube 16:9/Shorts、Facebook Reels、Threads、X.com、Bluesky）。
+- [ ] **綁定社群 API 金鑰（`koko-social-secrets`）**：建立 Google Cloud OAuth（YouTube）、Meta Page/Threads Token、Cloudflare R2 免費暫存桶，並實測 FB→IG 連動。
 - [ ] **情緒參考音庫（Emotion-Indexed Reference Bank）**：為 `koko_tw` 與 `koko_jp` 各補齊 `curious` / `surprised` / `warm` 3 段 5 秒參考音上傳 `/vol/voices/`。
 - [ ] **`Wan2.2-S2V-14B` 推論加速**：測試 FP8 量化 / SageAttention / TeaCache，目標把實拍版單集成本從 $2.30 壓到 $1.20 以內。
 - [ ] **Whisper 反向聽寫自動 QA 整合**：在 `--stage qa` 啟用 `faster-whisper` 自動比對 TTS 語音與腳本一致度。

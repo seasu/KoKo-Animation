@@ -1,0 +1,94 @@
+"""YouTube Data API v3 publisher (16:9 + 9:16 Shorts + native publishAt schedule)."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any
+
+from koko_studio.publish_schema import PlatformPostSpec
+
+
+def build_youtube_metadata(
+    spec: PlatformPostSpec,
+    publish_at_iso: str = "",
+    category_id: str = "1",  # 1 = Film & Animation
+) -> dict[str, Any]:
+    """Build YouTube Data API v3 videos.insert body with safe schedule handling."""
+    status: dict[str, Any] = {
+        "privacyStatus": "private" if publish_at_iso else spec.privacy,
+        "selfDeclaredMadeForKids": False,
+    }
+    if publish_at_iso:
+        status["publishAt"] = publish_at_iso
+
+    return {
+        "snippet": {
+            "title": spec.title[:100],
+            "description": spec.formatted_text(),
+            "tags": [t.lstrip("#") for t in spec.hashtags][:25],
+            "categoryId": category_id,
+        },
+        "status": status,
+    }
+
+
+def upload_youtube_video(
+    video_path: str | Path,
+    spec: PlatformPostSpec,
+    publish_at_iso: str = "",
+    thumbnail_path: str | Path | None = None,
+    playlist_id: str = "",
+) -> dict[str, str]:
+    """Upload MP4 to YouTube using OAuth2 refresh token from environment secrets."""
+    from google.oauth2.credentials import Credentials  # type: ignore
+    from googleapiclient.discovery import build  # type: ignore
+    from googleapiclient.http import MediaFileUpload  # type: ignore
+
+    client_id = os.environ.get("YOUTUBE_CLIENT_ID", "")
+    client_secret = os.environ.get("YOUTUBE_CLIENT_SECRET", "")
+    refresh_token = os.environ.get("YOUTUBE_REFRESH_TOKEN", "")
+    if not (client_id and client_secret and refresh_token):
+        raise RuntimeError(
+            "Missing YouTube OAuth secrets (YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN)."
+        )
+
+    creds = Credentials(
+        token=None,
+        refresh_token=refresh_token,
+        token_uri="https://oauth2.googleapis.com/token",
+        client_id=client_id,
+        client_secret=client_secret,
+        scopes=[
+            "https://www.googleapis.com/auth/youtube.upload",
+            "https://www.googleapis.com/auth/youtube",
+        ],
+    )
+    youtube = build("youtube", "v3", credentials=creds)
+    body = build_youtube_metadata(spec, publish_at_iso=publish_at_iso)
+
+    media = MediaFileUpload(str(video_path), mimetype="video/mp4", resumable=True, chunksize=4 * 1024 * 1024)
+    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+    response = None
+    while response is None:
+        _, response = request.next_chunk()
+
+    video_id = response["id"]
+    if thumbnail_path and Path(thumbnail_path).exists():
+        youtube.thumbnails().set(
+            videoId=video_id,
+            media_body=MediaFileUpload(str(thumbnail_path), mimetype="image/png"),
+        ).execute()
+
+    if playlist_id:
+        youtube.playlistItems().insert(
+            part="snippet",
+            body={
+                "snippet": {
+                    "playlistId": playlist_id,
+                    "resourceId": {"kind": "youtube#video", "videoId": video_id},
+                }
+            },
+        ).execute()
+
+    return {"post_id": video_id, "url": f"https://www.youtube.com/watch?v={video_id}"}
