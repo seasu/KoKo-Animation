@@ -1,0 +1,24 @@
+# SESSION_STATE.md — Active Handoff Baton
+
+- **Last Updated**: 2026-12-23 21:58 (+08:00)
+- **Pipeline Version**: `5.0.0`
+- **Modal Workspace / Volume**: `seasuwang` (`main`) / `anime-studio-cache`
+- **Active Episode**: `ep06_weya_anime` (2D Anime + `ja-JP` Japanese VO remake of Year-End Feast)
+- **Current Gate**: Pre-Gate 1 (Ready to create `episodes/ep06_weya_anime/script.json`)
+
+## Just Completed
+- Rebuilt unified KoKo Studio Pipeline v5 (`studio.py` + `koko_studio/*` + `scripts/vol_sync.py` + `scripts/handoff.py`).
+- Synced official character reference `assets/koko_char_ref.jpg` to both GitHub and Modal Volume (`/vol/voices/koko_char_ref.jpg`).
+- Formalized Dual-Track Brand Guide (`docs/BRAND_AND_STYLES.md`), separate character cards (`docs/characters/koko_anime.md`, `koko_liveaction.md`), `BACKLOG.md`, and cross-machine `AGENTS.md` protocol.
+- Inspected `ep06_weya_liveaction` on Modal Volume: confirmed 6-shot structure, `bgm_solo_harp.wav` (reusable), and existing `vo_jp/` folder.
+
+## Next Exact Actions
+1. Inspect `/vol/episodes/ep06_weya_liveaction/vo_jp/` to confirm whether existing Japanese VO files can be reused directly for `ep06_weya_anime`.
+2. Create `episodes/ep06_weya_anime/script.json` (`mode: "anime"`, `lang: "ja-JP"`, anchored to `/vol/voices/koko_char_ref.jpg`).
+3. Run Gate 1 keyframes and review before GPU video rendering:
+   ```bash
+   modal run studio.py --episode episodes/ep06_weya_anime --stage keyframes --download
+   ```
+
+## Open Items
+- Tomorrow: import legacy `ep01`–`ep06` `script.json` files from the other machine into `episodes/`.

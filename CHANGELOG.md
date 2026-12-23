@@ -1,0 +1,13 @@
+# Changelog
+
+All notable changes to **KoKo Studio Pipeline** (`studio.py` & `koko_studio/`) are documented here.
+Routine episode scripts and backlog status updates are tracked in `BACKLOG.md` and `SESSION_STATE.md`.
+
+## [5.0.0] - 2026-12-23
+
+### Added
+- Unified Modal orchestrator `studio.py` supporting both `liveaction` (`zh-TW` + Wan2.2-S2V-14B) and `anime` (`ja-JP` + Wan2.2-TI2V-5B + Zero-GPU Kuchipaku v4).
+- Modular `koko_studio/` library: `config.py`, `schema.py`, `characters.py`, `text_utils.py`, `audio_utils.py`, `video_utils.py`, `s2v_patch.py`, `kuchipaku.py`, `qa_gate.py`, `modal_images.py`.
+- Dual-track brand guide (`docs/BRAND_AND_STYLES.md`), separate character bibles (`docs/characters/koko_anime.md`, `koko_liveaction.md`), and canonical character reference (`assets/koko_char_ref.jpg` synced to `/vol/voices/koko_char_ref.jpg`).
+- Cross-machine AI handoff protocol (`AGENTS.md`, `CLAUDE.md`, `SESSION_STATE.md`, `BACKLOG.md`, `scripts/handoff.py`, `scripts/vol_sync.py`).
+- Local unit test suite (`tests/`) validating schema guardrails, TW pronunciation fixes, ASS subtitles, S2V `num_clip`, 9:16 crop/pan, BGM sidechain ducking, and Wan2.2 4D SDPA patch.
