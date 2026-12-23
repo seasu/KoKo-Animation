@@ -44,6 +44,7 @@ from koko_studio.config import (
     VOL_MOUNT,
     VOLUME_NAME,
     WAN_S2V_LOCAL_DIR,
+    resolve_voice_ref,
 )
 from koko_studio.modal_images import (
     assemble_image,
@@ -191,20 +192,27 @@ def generate_voiceovers(
     saved_paths: list[str] = []
     for item in shot_items:
         shot_id = int(item["shot_id"])
+        emotion = item.get("emotion", "default")
+        shot_ref_wav, shot_ref_txt_path = resolve_voice_ref(lang, emotion)
+        shot_ref_text = (
+            shot_ref_txt_path.read_text(encoding="utf-8").strip()
+            if shot_ref_txt_path.exists()
+            else ref_text
+        )
         tts_text = prepare_tts_text(
             subtitle_tc=item["subtitle_tc"],
             explicit_tts_text=item.get("tts_text", ""),
             lang=lang,
         )
-        print(f"[TTS] Shot {shot_id} ({lang}): {tts_text}")
+        print(f"[TTS] Shot {shot_id} ({lang}, emotion={emotion}, ref={shot_ref_wav.name}): {tts_text}")
 
         clone_kwargs: dict[str, Any] = {
             "text": tts_text,
             "language": voice_cfg["language"],
-            "ref_audio": str(ref_wav),
+            "ref_audio": str(shot_ref_wav),
         }
-        if ref_text:
-            clone_kwargs["ref_text"] = ref_text
+        if shot_ref_text:
+            clone_kwargs["ref_text"] = shot_ref_text
         else:
             clone_kwargs["x_vector_only_mode"] = True
 
@@ -820,6 +828,7 @@ def main(
                 "shot_id": s.shot_id,
                 "subtitle_tc": s.subtitle_tc,
                 "tts_text": s.tts_text,
+                "emotion": s.emotion,
             }
             for s in selected_shots
         ]
@@ -891,3 +900,54 @@ def main(
 
         if download:
             _download_vol_path(f"episodes/{script.episode_id}/final", review_dir / "final")
+
+    # --- Stage 6: Automated QA Gate (CPU) ---
+    if stage == "qa":
+        with (ep_path / "script.json" if ep_path.is_dir() else ep_path).open("r", encoding="utf-8") as f:
+            raw_script = json.load(f)
+        report = run_qa_gate.remote(raw_script)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        if not report["all_passed"]:
+            raise SystemExit(1)
+
+
+@app.function(
+    image=assemble_image,
+    cpu=2.0,
+    memory=4096,
+    volumes={str(VOL_MOUNT): vol},
+    timeout=600,
+)
+def run_qa_gate(script_dict: dict[str, Any]) -> dict[str, Any]:
+    """Run Automated QA checks across Gate 1 (Keyframes), Gate 2 (Audio), and Gate 3 (Finals)."""
+    from koko_studio.qa_gate import check_audio_wav, check_keyframe_image, check_master_mp4
+
+    vol.reload()
+    script = EpisodeScript.from_dict(script_dict)
+    voice_cfg = VOICE_REFS[script.lang]
+    ep_dir = EPISODES_DIR / script.episode_id
+    date_tag = script.publish_date or datetime.now().strftime("%Y%m%d")
+
+    kf_results = [
+        check_keyframe_image(ep_dir / "keyframes" / s.keyframe_name) for s in script.shots
+    ]
+    audio_results = [
+        check_audio_wav(
+            ep_dir / voice_cfg["vo_subdir"] / f"shot{s.shot_id}{voice_cfg['vo_suffix']}",
+            expected_text=s.tts_text or s.subtitle_tc,
+            lang=script.lang,
+        )
+        for s in script.shots
+    ]
+    final_results = [
+        check_master_mp4(ep_dir / "final" / f"{script.episode_id}_16x9_{date_tag}.mp4", "16x9"),
+        check_master_mp4(ep_dir / "final" / f"{script.episode_id}_9x16_{date_tag}.mp4", "9x16"),
+    ]
+    all_passed = all(r["ok"] for r in kf_results + audio_results + final_results)
+    return {
+        "episode_id": script.episode_id,
+        "all_passed": all_passed,
+        "gate1_keyframes": kf_results,
+        "gate2_audio": audio_results,
+        "gate3_finals": final_results,
+    }

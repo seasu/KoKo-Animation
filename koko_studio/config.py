@@ -38,6 +38,20 @@ VOICE_REFS = {
 
 MOUTH_SPRITES_PATH = VOICES_DIR / "koko_mouth_sprites.npz"
 
+
+def resolve_voice_ref(lang: str, emotion: str = "default") -> tuple[Path, Path]:
+    """Resolve Emotion-Indexed Reference Bank WAV/TXT with fallback to default ref."""
+    cfg = VOICE_REFS[lang]
+    base_wav: Path = cfg["wav"]
+    base_txt: Path = cfg["txt"]
+    emo = (emotion or "default").strip().lower()
+    if emo and emo != "default":
+        emo_wav = base_wav.with_name(f"{base_wav.stem}_{emo}{base_wav.suffix}")
+        emo_txt = base_txt.with_name(f"{base_txt.stem}_{emo}{base_txt.suffix}")
+        if emo_wav.exists():
+            return emo_wav, emo_txt
+    return base_wav, base_txt
+
 # Video & Audio Master Specs
 MASTER_W_16X9 = 1248
 MASTER_H_16X9 = 704

@@ -62,6 +62,13 @@ modal run studio.py --episode episodes/ep07_template --stage render
 
 # Gate 3：4-Core CPU 快速母帶合成（~$0.01，~1 分鐘產出 16:9 + 9:16）
 modal run studio.py --episode episodes/ep07_template --reassemble-only --download
+
+# 自動化品管檢查（Gate 1–3）
+modal run studio.py --episode episodes/ep07_template --stage qa
+
+# 查詢 Modal Volume 所有集數進度 / 下載成片
+python3 scripts/vol_sync.py status
+python3 scripts/vol_sync.py download ep06_weya_liveaction --target final
 ```
 
 ### 3. 本地驗證測試（免 GPU、免網路）

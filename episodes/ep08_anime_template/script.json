@@ -1,0 +1,63 @@
+{
+  "episode_id": "ep08_anime_template",
+  "title_tc": "冬日暖心小劇場",
+  "subtitle_cover_tc": "冬日暖心小劇場",
+  "publish_date": "20270201",
+  "mode": "anime",
+  "lang": "zh-TW",
+  "hero_ref_shot": 1,
+  "bgm": {
+    "instrument": "piano",
+    "prompt": "gentle nostalgic solo upright piano melody, cozy anime slice-of-life mood",
+    "duration_sec": 42.0,
+    "seed": 808,
+    "steps": 16,
+    "volume": 0.22
+  },
+  "shots": [
+    {
+      "shot_id": 1,
+      "subtitle_tc": "外頭風好大喔，快進來喝杯熱可可吧！",
+      "tts_text": "外头风好大哦，快进来喝杯热可可吧！",
+      "keyframe_prompt": "high-budget Japanese 2D anime key visual, Kyoto Animation warm lighting, cute 17yo calico cat-ear girl KoKo in cream cardigan holding a steaming mug of hot cocoa in a cozy wooden cafe, soft winter sunlight through window, clean cel shading",
+      "video_prompt": "gentle 2D anime subtle hair sway, rising steam from hot cocoa mug, soft blinking, warm cozy cafe atmosphere",
+      "use_face_lock": false,
+      "native_s2v": false,
+      "pan_9x16": "center",
+      "kuchipaku_mouth_box": [590, 395, 68, 42],
+      "kuchipaku_base_tilt_deg": -2.0,
+      "emotion": "warm",
+      "seed": 8001,
+      "duration_sec": 5.0
+    },
+    {
+      "shot_id": 2,
+      "subtitle_tc": "綿密的棉花糖慢慢融化，光看就好療癒！",
+      "tts_text": "绵密的棉花糖慢慢融化，光看就好疗愈！",
+      "keyframe_prompt": "high-budget Japanese 2D anime food illustration close-up, ceramic mug of rich hot cocoa topped with melting white marshmallows on wooden table, rising warm steam, sparkling warm highlights, Makoto Shinkai style",
+      "video_prompt": "gentle 2D anime slow zoom on steaming hot cocoa with marshmallows softly bobbing, cozy warm sparkles",
+      "use_face_lock": false,
+      "native_s2v": false,
+      "pan_9x16": "pan_left_to_right",
+      "emotion": "curious",
+      "seed": 8002,
+      "duration_sec": 5.0
+    },
+    {
+      "shot_id": 3,
+      "subtitle_tc": "今天也辛苦了，記得好好照顧自己喔！",
+      "tts_text": "今天也辛苦了，记得好好照顾自己哦！",
+      "face_edit_prompt": "Keep the exact same 2D anime calico cat-ear girl KoKo, now smiling warmly with gentle eyes closed slightly, both hands wrapped around the warm mug, soft sunset window glow",
+      "video_prompt": "gentle 2D anime warm breathing motion, subtle cat ear twitch, cozy golden sunlight",
+      "use_face_lock": true,
+      "native_s2v": false,
+      "end_card": true,
+      "pan_9x16": "center",
+      "kuchipaku_mouth_box": [592, 392, 66, 40],
+      "kuchipaku_base_tilt_deg": 1.5,
+      "emotion": "warm",
+      "seed": 8003,
+      "duration_sec": 5.2
+    }
+  ]
+}
