@@ -208,10 +208,10 @@ def erase_mouth_skin_plane(
     cx, cy = center_xy
     mw, mh = mouth_wh
 
-    rx = max(12.0, mw * 0.74)
-    ry = max(10.0, mh * 0.74)
+    rx = max(12.0, mw * 0.64)
+    ry = max(9.0, mh * 0.62)
 
-    pad = int(np.ceil(max(rx, ry) * 1.6)) + 8
+    pad = int(np.ceil(max(rx, ry) * 1.65)) + 8
     bx0, by0 = max(0, int(cx) - pad), max(0, int(cy) - pad)
     bx1, by1 = min(W, int(cx) + pad), min(H, int(cy) + pad)
     if bx1 <= bx0 + 8 or by1 <= by0 + 8:
@@ -230,14 +230,33 @@ def erase_mouth_skin_plane(
 
     dist = np.sqrt((lx / rx) ** 2 + (ly / ry) ** 2)
 
-    # 1. Exact rotated ellipse mask for Telea boundary-matched inpainting
-    inpaint_mask = (dist <= 0.94).astype(np.uint8) * 255
-    inpainted = cv2.inpaint(patch_bgr, inpaint_mask, inpaintRadius=9, flags=cv2.INPAINT_TELEA)
-    # 2. Gentle diffusion so inpainted skin has zero banding or seam
-    smooth = cv2.GaussianBlur(inpainted, (9, 9), 2.8)
+    # 1. Skin-Boundary Guard: prevent dark chin outlines, hair, scarves, or sweaters
+    #    at the bottom edge of the erase ring from bleeding into the face during Telea inpaint.
+    clean_patch = patch_bgr.copy()
+    upper_ring = (dist > 1.0) & (dist <= 1.55) & (ly < 0.0)
+    ring_px = patch_bgr[upper_ring].astype(np.float32)
+    if len(ring_px) >= 12:
+        ring_luma = 0.114 * ring_px[:, 0] + 0.587 * ring_px[:, 1] + 0.299 * ring_px[:, 2]
+        bright_cut = float(np.percentile(ring_luma, 30))
+        skin_samples = ring_px[ring_luma >= bright_cut]
+        skin_ref = np.median(skin_samples, axis=0) if len(skin_samples) else np.median(ring_px, axis=0)
+        skin_luma = float(0.114 * skin_ref[0] + 0.587 * skin_ref[1] + 0.299 * skin_ref[2])
 
-    # 3. Smooth cosine feather (100% erased inside dist <= 0.78, seamless fade 0.78..1.00)
-    t = np.clip((dist - 0.78) / 0.22, 0.0, 1.0)
+        guard_zone = (dist > 0.90) & (dist <= 1.40)
+        patch_f = patch_bgr.astype(np.float32)
+        color_diff = np.linalg.norm(patch_f - skin_ref[None, None, :], axis=2)
+        pix_luma = 0.114 * patch_f[:, :, 0] + 0.587 * patch_f[:, :, 1] + 0.299 * patch_f[:, :, 2]
+        non_skin = guard_zone & ((color_diff > 38.0) | (pix_luma < skin_luma - 22.0))
+        clean_patch[non_skin] = np.clip(skin_ref, 0, 255).astype(np.uint8)
+
+    # 2. Exact rotated ellipse mask for Telea boundary-matched inpainting
+    inpaint_mask = (dist <= 0.94).astype(np.uint8) * 255
+    inpainted = cv2.inpaint(clean_patch, inpaint_mask, inpaintRadius=8, flags=cv2.INPAINT_TELEA)
+    # 3. Gentle diffusion so inpainted skin has zero banding or seam
+    smooth = cv2.GaussianBlur(inpainted, (9, 9), 2.6)
+
+    # 4. Smooth cosine feather (100% erased inside dist <= 0.76, seamless fade 0.76..1.00)
+    t = np.clip((dist - 0.76) / 0.24, 0.0, 1.0)
     alpha = (0.5 * (1.0 + np.cos(np.pi * t)))[:, :, None].astype(np.float32)
 
     out = frame_bgr.copy()
@@ -314,63 +333,89 @@ def _track_head_ecc_rigid(
     mx, my, mw, mh = [float(v) for v in mouth_box]
     init_cx, init_cy = mx + mw / 2.0, my + mh / 2.0
 
-    # Define a generous head ROI centered slightly above the mouth (cheeks, nose, bangs, hairline)
-    roi_w = int(min(W, max(220, mw * 6.5)))
-    roi_h = int(min(H, max(220, mh * 8.5)))
+    # Define a generous head ROI extending high enough to capture expressive jumps
+    roi_w = int(min(W, max(280, mw * 7.5)))
+    roi_h = int(min(H, max(340, mh * 9.5)))
     rx0 = max(0, int(init_cx - roi_w / 2))
-    ry0 = max(0, int(init_cy - roi_h * 0.68))
+    ry0 = max(0, int(init_cy - roi_h * 0.74))
     rx1 = min(W, rx0 + roi_w)
     ry1 = min(H, ry0 + roi_h)
 
     gray0 = cv2.cvtColor(frames[0][ry0:ry1, rx0:rx1], cv2.COLOR_BGR2GRAY).astype(np.float32)
-    # Downscale 2x for fast, noise-resistant ECC alignment
-    s = 0.5
+    # 2-level coarse-to-fine pyramid (0.25x -> 0.5x) tracks large jumps & small tilts
+    s_coarse, s = 0.25, 0.5
     g0_small = cv2.resize(gray0, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
     sh, sw = g0_small.shape[:2]
+    g0_coarse = cv2.resize(gray0, (max(16, sw // 2), max(16, sh // 2)), interpolation=cv2.INTER_AREA)
+    ch, cw = g0_coarse.shape[:2]
 
     # Mask out the mouth region itself so mouth animation / changes don't bias tracking
     mask = np.full((sh, sw), 255, dtype=np.uint8)
     mcx_s = int((init_cx - rx0) * s)
     mcy_s = int((init_cy - ry0) * s)
     cv2.ellipse(mask, (mcx_s, mcy_s), (int(mw * 0.7 * s), int(mh * 0.8 * s)), 0, 0, 360, 0, -1)
+    mask_coarse = cv2.resize(mask, (cw, ch), interpolation=cv2.INTER_NEAREST)
 
     cx_arr = np.full(n, init_cx, dtype=np.float32)
     cy_arr = np.full(n, init_cy, dtype=np.float32)
     ang_arr = np.zeros(n, dtype=np.float32)
 
     warp = np.eye(2, 3, dtype=np.float32)
+    criteria_coarse = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 30, 1e-3)
     criteria = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 40, 1e-4)
 
     for i in range(1, n):
         gi = cv2.cvtColor(frames[i][ry0:ry1, rx0:rx1], cv2.COLOR_BGR2GRAY).astype(np.float32)
         gi_small = cv2.resize(gi, (sw, sh), interpolation=cv2.INTER_AREA)
+        gi_coarse = cv2.resize(gi, (cw, ch), interpolation=cv2.INTER_AREA)
+
+        # Coarse pass initializes translation for large vertical/horizontal head motion
+        warp_init = warp.copy()
+        try:
+            wc = warp.copy()
+            wc[0, 2] *= s_coarse / s
+            wc[1, 2] *= s_coarse / s
+            _, wc = cv2.findTransformECC(
+                g0_coarse,
+                gi_coarse,
+                wc,
+                cv2.MOTION_EUCLIDEAN,
+                criteria_coarse,
+                inputMask=mask_coarse,
+                gaussFiltSize=5,
+            )
+            wc[0, 2] *= s / s_coarse
+            wc[1, 2] *= s / s_coarse
+            warp_init = wc
+        except cv2.error:
+            pass
+
         try:
             _, warp_new = cv2.findTransformECC(
                 g0_small,
                 gi_small,
-                warp.copy(),
+                warp_init,
                 cv2.MOTION_EUCLIDEAN,
                 criteria,
                 inputMask=mask,
                 gaussFiltSize=5,
             )
-            # Sanity clamp against wild divergence
+            # Sanity clamp against wild divergence while allowing expressive jumps
             tx = float(warp_new[0, 2]) / s
             ty = float(warp_new[1, 2]) / s
             ang = float(np.degrees(np.arctan2(warp_new[1, 0], warp_new[0, 0])))
-            if abs(tx) <= 35.0 and abs(ty) <= 35.0 and abs(ang) <= 18.0:
+            if abs(tx) <= 110.0 and abs(ty) <= 150.0 and abs(ang) <= 22.0:
                 warp = warp_new
         except cv2.error:
             pass
 
-        # findTransformECC(template=g0, input=gi) computes warp mapping gi -> g0 (WARP_INVERSE_MAP).
-        # Invert it to map Frame-0 mouth center (g0) -> current Frame-i (gi) accurately!
-        inv_warp = cv2.invertAffineTransform(warp)
+        # findTransformECC(template=g0, input=gi) optimizes gi(warp @ p0) == g0(p0),
+        # so `warp` directly maps Frame-0 mouth center (g0) -> current Frame-i (gi)!
         local_pt = np.array([mcx_s, mcy_s, 1.0], dtype=np.float32)
-        mapped = inv_warp @ local_pt
+        mapped = warp @ local_pt
         cx_arr[i] = rx0 + float(mapped[0]) / s
         cy_arr[i] = ry0 + float(mapped[1]) / s
-        ang_arr[i] = float(np.degrees(np.arctan2(inv_warp[1, 0], inv_warp[0, 0])))
+        ang_arr[i] = float(np.degrees(np.arctan2(warp[1, 0], warp[0, 0])))
 
     if n >= 7:
         win = min(11, n if n % 2 == 1 else n - 1)

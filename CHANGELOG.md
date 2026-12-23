@@ -3,6 +3,15 @@
 All notable changes to **KoKo Studio Pipeline** (`studio.py` & `koko_studio/`) are documented here.
 Routine episode scripts and backlog status updates are tracked in `BACKLOG.md` and `SESSION_STATE.md`.
 
+## [5.3.9] - 2026-12-24
+
+### Fixed
+- `koko_studio/kuchipaku.py` (**Kuchipaku v4.2**):
+  - Fixed ECC forward warp direction (`warp @ p0` directly instead of inverting `warp`), ensuring head-tilt rotation and large vertical head jumps track **with** KoKo's head instead of mirroring opposite.
+  - Added **Skin-Boundary Guard** before `cv2.INPAINT_TELEA` so dark chin outlines, scarves, hair, or bright collars near the bottom of the erase ellipse never bleed into the face.
+  - Added 2-level coarse-to-fine ECC pyramid (`0.25x -> 0.5x`) with generous ROI to track expressive jumps.
+- `koko_studio/text_utils.py`: auto-wrap 16:9 subtitles >22 characters into two balanced lines so long sentences never clip at frame edges.
+
 ## [5.3.8] - 2026-12-24
 
 ### Improved

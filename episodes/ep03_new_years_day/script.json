@@ -1,0 +1,58 @@
+{
+  "episode_id": "ep03_new_years_day",
+  "title_tc": "元旦以前其實是大年初一喔？！",
+  "subtitle_cover_tc": "元旦以前其實是\n大年初一喔？！",
+  "publish_date": "20270101",
+  "mode": "anime",
+  "lang": "ja-JP",
+  "hero_ref_shot": 1,
+  "end_card_title_tc": "可可的新年物語",
+  "end_card_cta_tc": "Koko's New Year Dawn",
+  "bgm": {
+    "instrument": "piano",
+    "volume": 0.22
+  },
+  "shots": [
+    {
+      "shot_id": 1,
+      "subtitle_tc": "你知道嗎？「元旦」以前其實是指大年初一喔！",
+      "pan_9x16": "center",
+      "kuchipaku_mouth_box": [550, 368, 60, 28],
+      "kuchipaku_base_tilt_deg": 0.0,
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 2,
+      "subtitle_tc": "「旦」就像太陽從地平線升起，一百多年前改用陽曆才移到一月一日。",
+      "pan_9x16": "center",
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 3,
+      "subtitle_tc": "以前沒有煙火時，古人會燒竹子發出劈啪聲趕走壞運氣！",
+      "pan_9x16": "center",
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 4,
+      "subtitle_tc": "後來演變成跨年煙火與倒數，讓全世界一起迎接零點零分。",
+      "pan_9x16": "center",
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 5,
+      "subtitle_tc": "而寫「新年新希望」已有四千年歷史，最早是古巴比倫人發明的喔！",
+      "pan_9x16": "pan_left_to_right",
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 6,
+      "subtitle_tc": "不管過哪個新年都要開開心心喔，2027 新年快樂！",
+      "end_card": true,
+      "pan_9x16": "center",
+      "kuchipaku_mouth_box": [590, 332, 72, 34],
+      "kuchipaku_base_tilt_deg": 0.0,
+      "duration_sec": 5.5
+    }
+  ]
+}

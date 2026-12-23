@@ -1,0 +1,58 @@
+{
+  "episode_id": "ep02_christmas_secrets",
+  "title_tc": "拉聖誕雪橇的馴鹿其實都是女生？！",
+  "subtitle_cover_tc": "拉聖誕雪橇的馴鹿\n其實都是女生？！",
+  "publish_date": "20261225",
+  "mode": "anime",
+  "lang": "ja-JP",
+  "hero_ref_shot": 1,
+  "end_card_title_tc": "可可的聖誕物語",
+  "end_card_cta_tc": "Koko's Christmas Eve",
+  "bgm": {
+    "instrument": "piano",
+    "volume": 0.22
+  },
+  "shots": [
+    {
+      "shot_id": 1,
+      "subtitle_tc": "你知道嗎？拉聖誕雪橇的馴鹿，其實都是女生喔！",
+      "pan_9x16": "center",
+      "kuchipaku_mouth_box": [598, 408, 54, 30],
+      "kuchipaku_base_tilt_deg": -12.0,
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 2,
+      "subtitle_tc": "公馴鹿冬天前就會掉鹿角，只有母馴鹿冬天還留著角！",
+      "pan_9x16": "center",
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 3,
+      "subtitle_tc": "而且聖誕老人原本穿綠色，是被廣告畫成紅白色的喔！",
+      "pan_9x16": "center",
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 4,
+      "subtitle_tc": "床頭掛襪子，源自聖尼古拉斯把金幣丟進壁爐襪子的傳說。",
+      "pan_9x16": "pan_left_to_right",
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 5,
+      "subtitle_tc": "所以可可也偷偷掛了小魚襪，希望今晚有滿滿魚乾！",
+      "pan_9x16": "center",
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 6,
+      "subtitle_tc": "祝你平安夜暖呼呼的，聖誕快樂喔！",
+      "end_card": true,
+      "pan_9x16": "center",
+      "kuchipaku_mouth_box": [594, 330, 62, 30],
+      "kuchipaku_base_tilt_deg": 0.0,
+      "duration_sec": 5.5
+    }
+  ]
+}

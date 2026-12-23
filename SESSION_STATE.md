@@ -1,7 +1,7 @@
 # SESSION_STATE.md — Active Handoff Baton
 
-- **Last Updated**: 2026-12-24 01:02 (+08:00)
-- **Pipeline Version**: `5.3.8`
+- **Last Updated**: 2026-12-24 01:18 (+08:00)
+- **Pipeline Version**: `5.3.9`
 - **Production Cadence**: Continuous production within Modal monthly $30 free quota (Usage Limit $28)
 - **GitHub Visibility**: Public (`https://github.com/seasu/KoKo-Animation`)
 - **Google Drive Archive**: `KoKo-Animation` (`1ZDwUZW7mrAsg5Jf290X8vUlCnPdXUMag`) — `anime_jp/` + `liveaction_tw/`
@@ -10,6 +10,8 @@
 - **Current Gate**: Ready to start `ep07_spring_cleaning` (`ep06_weya_anime` APPROVED & archived)
 
 ## Just Completed
+- Upgraded to **v5.3.9** (`Kuchipaku v4.2`): fixed ECC forward warp direction (`warp @ p0` directly instead of inverting `warp`), added Skin-Boundary Guard before `cv2.INPAINT_TELEA` (zero chin/scarf/collar bleed), added 2-level coarse-to-fine ECC pyramid, and added 16:9 subtitle auto-wrapping (>22 chars).
+- Remastered `ep02_christmas_secrets`, `ep03_new_years_day`, `ep04_minor_cold`, and `ep05_winter_vacation` with split high-impact Frame-0 cover titles + Kuchipaku v4.2 lip-sync, created canonical `episodes/ep02..ep05/{script,publish}.json`, and updated dual masters in-place on Google Drive.
 - Rebuilt unified KoKo Studio Pipeline v5 (`studio.py` + `koko_studio/*` + `scripts/vol_sync.py` + `scripts/handoff.py`).
 - Synced official character reference `assets/koko_char_ref.jpg` to both GitHub and Modal Volume (`/vol/voices/koko_char_ref.jpg`).
 - Formalized Dual-Track Brand Guide (`docs/BRAND_AND_STYLES.md`), separate character cards (`docs/characters/koko_anime.md`, `koko_liveaction.md`), `BACKLOG.md`, and cross-machine `AGENTS.md` protocol.

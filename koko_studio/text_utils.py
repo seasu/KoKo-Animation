@@ -152,7 +152,15 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if ev.style in ("Cover", "CoverTop", "CoverBottom", "CoverSub"):
             txt = ev.text_tc.strip().replace("\n", r"\N")
         else:
-            txt = wrap_subtitle_9x16(ev.text_tc, max_chars=10) if aspect == "9x16" else ev.text_tc.strip().replace("\n", r"\N")
+            if aspect == "9x16":
+                txt = wrap_subtitle_9x16(ev.text_tc, max_chars=10)
+            else:
+                raw_tc = ev.text_tc.strip()
+                txt = (
+                    wrap_subtitle_9x16(raw_tc, max_chars=21)
+                    if ("\n" not in raw_tc and len(raw_tc) > 22)
+                    else raw_tc.replace("\n", r"\N")
+                )
         start_s = format_ass_time(ev.start_sec)
         end_s = format_ass_time(ev.end_sec)
         lines.append(f"Dialogue: 0,{start_s},{end_s},{ev.style},,0,0,0,,{txt}")

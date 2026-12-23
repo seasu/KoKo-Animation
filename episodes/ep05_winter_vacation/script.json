@@ -1,0 +1,62 @@
+{
+  "episode_id": "ep05_winter_vacation",
+  "title_tc": "古人也有放寒假而且比現在長？！",
+  "subtitle_cover_tc": "古人也有放寒假\n而且比現在長？！",
+  "publish_date": "20270121",
+  "mode": "anime",
+  "lang": "ja-JP",
+  "hero_ref_shot": 1,
+  "end_card_title_tc": "可可的寒假物語",
+  "end_card_cta_tc": "Koko's Winter Vacation",
+  "bgm": {
+    "instrument": "ukulele",
+    "volume": 0.22
+  },
+  "shots": [
+    {
+      "shot_id": 1,
+      "subtitle_tc": "放寒假啦！你知道古人也有放寒假，而且還比現在長嗎？",
+      "pan_9x16": "center",
+      "kuchipaku_mouth_box": [570, 344, 78, 56],
+      "kuchipaku_base_tilt_deg": 0.0,
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 2,
+      "subtitle_tc": "唐朝學生天冷時會放「授衣假」，整整一個月回家拿冬衣！",
+      "pan_9x16": "center",
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 3,
+      "subtitle_tc": "不過宋朝太學生就超可憐，一整年竟然只放九天假！",
+      "pan_9x16": "center",
+      "kuchipaku_mouth_box": [558, 354, 66, 46],
+      "kuchipaku_base_tilt_deg": 0.0,
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 4,
+      "subtitle_tc": "後來古代私塾則流行「歲暮假」，常從臘月一路放到元宵後！",
+      "pan_9x16": "pan_left_to_right",
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 5,
+      "subtitle_tc": "而現代寒暑假是百年前建立的，最初是為了讓師生好好休養喔。",
+      "pan_9x16": "center",
+      "kuchipaku_mouth_box": [590, 358, 70, 36],
+      "kuchipaku_base_tilt_deg": -10.0,
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 6,
+      "subtitle_tc": "作業寫完就能安心賴床玩耍囉，祝大家寒假快樂！",
+      "end_card": true,
+      "pan_9x16": "center",
+      "kuchipaku_mouth_box": [578, 338, 78, 34],
+      "kuchipaku_base_tilt_deg": 4.0,
+      "duration_sec": 5.5
+    }
+  ]
+}

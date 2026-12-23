@@ -1,0 +1,62 @@
+{
+  "episode_id": "ep04_minor_cold",
+  "title_tc": "小寒竟然常常比大寒還要冷？！",
+  "subtitle_cover_tc": "小寒竟然常常比\n大寒還要冷？！",
+  "publish_date": "20270105",
+  "mode": "anime",
+  "lang": "ja-JP",
+  "hero_ref_shot": 1,
+  "end_card_title_tc": "可可的小寒物語",
+  "end_card_cta_tc": "Koko's Minor Cold",
+  "bgm": {
+    "instrument": "guitar",
+    "volume": 0.22
+  },
+  "shots": [
+    {
+      "shot_id": 1,
+      "subtitle_tc": "你知道嗎？其實「小寒」常常比「大寒」還冷喔！",
+      "pan_9x16": "center",
+      "kuchipaku_mouth_box": [588, 386, 54, 38],
+      "kuchipaku_base_tilt_deg": 4.0,
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 2,
+      "subtitle_tc": "冬至後地表餘熱慢慢散光，剛好到小寒前後降到最冷低谷！",
+      "pan_9x16": "pan_left_to_right",
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 3,
+      "subtitle_tc": "所以古人才說「小寒勝大寒」，冷到連害蟲都會被凍跑呢。",
+      "pan_9x16": "center",
+      "kuchipaku_mouth_box": [572, 374, 92, 86],
+      "kuchipaku_base_tilt_deg": 0.0,
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 4,
+      "subtitle_tc": "其實貓咪體溫比人類高，冬天縮成一團是為了鎖住體溫！",
+      "pan_9x16": "center",
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 5,
+      "subtitle_tc": "而且天冷活動會耗能量，所以可可冬天特別愛睡才不是偷懶喔！",
+      "pan_9x16": "center",
+      "kuchipaku_mouth_box": [522, 428, 36, 28],
+      "kuchipaku_base_tilt_deg": 0.0,
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 6,
+      "subtitle_tc": "寒流來要穿暖暖的喔，跟可可一起躲被窩吧！",
+      "end_card": true,
+      "pan_9x16": "center",
+      "kuchipaku_mouth_box": [598, 362, 74, 32],
+      "kuchipaku_base_tilt_deg": 0.0,
+      "duration_sec": 5.5
+    }
+  ]
+}
