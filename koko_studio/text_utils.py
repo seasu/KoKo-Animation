@@ -137,14 +137,17 @@ WrapStyle: 2
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Default,{font_name},{font_size},&H00FFFFFF,&H000000FF,&H00181818,&H80000000,-1,0,0,0,100,100,1,0,1,{outline},1.5,2,{margin_l},{margin_r},{margin_v},1
-Style: Cover,{font_name},{cover_size},&H0000E5FF,&H000000FF,&H00101010,&H90000000,-1,0,0,0,100,100,2,0,1,5.0,2.0,2,{margin_l},{margin_r},{margin_v + 40},1
+Style: Cover,{font_name},{cover_size},&H0000E5FF,&H000000FF,&H00101010,&H90000000,-1,0,0,0,100,100,2,0,1,5.0,2.0,8,{margin_l},{margin_r},44,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines = [header.rstrip("\n")]
     for ev in events:
-        txt = wrap_subtitle_9x16(ev.text_tc, max_chars=10) if aspect == "9x16" else ev.text_tc.strip()
+        if ev.style == "Cover":
+            txt = ev.text_tc.strip().replace("\n", r"\N")
+        else:
+            txt = wrap_subtitle_9x16(ev.text_tc, max_chars=10) if aspect == "9x16" else ev.text_tc.strip().replace("\n", r"\N")
         start_s = format_ass_time(ev.start_sec)
         end_s = format_ass_time(ev.end_sec)
         lines.append(f"Dialogue: 0,{start_s},{end_s},{ev.style},,0,0,0,,{txt}")

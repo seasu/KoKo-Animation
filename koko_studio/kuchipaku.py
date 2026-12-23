@@ -144,6 +144,45 @@ def composite_sprite(
     return out
 
 
+def _load_mouth_sprites(sprites_npz: str | Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Load (closed, half, wide) RGBA uint8 mouth sprites from koko_mouth_sprites.npz."""
+    import cv2  # type: ignore
+
+    sprites = np.load(str(sprites_npz))
+
+    def _from_bgr_alp(bgr: np.ndarray, alp: np.ndarray) -> np.ndarray:
+        rgb = bgr[:, :, [2, 1, 0]].astype(np.uint8)
+        a = alp.squeeze()
+        if a.dtype != np.uint8:
+            a = np.clip(a * 255.0 if float(a.max()) <= 1.5 else a, 0, 255).astype(np.uint8)
+        return np.dstack([rgb, a])
+
+    if "half_bgr" in sprites and "half_alp" in sprites:
+        half_sp = _from_bgr_alp(sprites["half_bgr"], sprites["half_alp"])
+        wide_sp = _from_bgr_alp(sprites["wide_bgr"], sprites["wide_alp"])
+        # Generate matching soft dark-brown anime closed smile line (Spec Section 4.1)
+        sh, sw = half_sp.shape[:2]
+        closed_sp = np.zeros((sh, sw, 4), dtype=np.uint8)
+        pts = np.array(
+            [
+                [int(sw * 0.22), int(sh * 0.50)],
+                [int(sw * 0.38), int(sh * 0.59)],
+                [int(sw * 0.50), int(sh * 0.61)],
+                [int(sw * 0.62), int(sh * 0.59)],
+                [int(sw * 0.78), int(sh * 0.50)],
+            ],
+            dtype=np.int32,
+        )
+        thickness = max(2, int(round(sh * 0.06)))
+        cv2.polylines(closed_sp, [pts], False, (92, 56, 48, 225), thickness=thickness, lineType=cv2.LINE_AA)
+        return closed_sp, half_sp, wide_sp
+
+    closed_sp = sprites["closed"]
+    half_sp = sprites["half"] if "half" in sprites else sprites["half_open"]
+    wide_sp = sprites["wide"] if "wide" in sprites else sprites["wide_open"]
+    return closed_sp, half_sp, wide_sp
+
+
 def apply_kuchipaku_v4(
     in_video: str | Path,
     vo_wav: str | Path,
@@ -156,10 +195,7 @@ def apply_kuchipaku_v4(
     import cv2  # type: ignore
     from scipy.signal import savgol_filter  # type: ignore
 
-    sprites = np.load(str(sprites_npz))
-    closed_sp = sprites["closed"]
-    half_sp = sprites["half"] if "half" in sprites else sprites["half_open"]
-    wide_sp = sprites["wide"] if "wide" in sprites else sprites["wide_open"]
+    closed_sp, half_sp, wide_sp = _load_mouth_sprites(sprites_npz)
 
     cap = cv2.VideoCapture(str(in_video))
     fps = cap.get(cv2.CAP_PROP_FPS) or 24.0

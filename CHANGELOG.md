@@ -3,6 +3,14 @@
 All notable changes to **KoKo Studio Pipeline** (`studio.py` & `koko_studio/`) are documented here.
 Routine episode scripts and backlog status updates are tracked in `BACKLOG.md` and `SESSION_STATE.md`.
 
+## [5.3.1] - 2026-12-23
+
+### Fixed
+- `studio.py`: pass explicit `width=1248, height=704` + aspect-preserving cover-crop in `generate_facelock_keyframe` so portrait character refs never stretch horizontally; fix directory download path in `_download_vol_path`.
+- `koko_studio/video_utils.py` & `studio.py`: enforce 24fps CFR after `setpts`/`tpad` and before `xfade` so multi-shot assemblies never drop frames or truncate.
+- `koko_studio/text_utils.py`: move `Cover` title style to top-center (`Alignment=8`) and delay Shot 1 VO/subtitle past cover transition so cover text never overlaps Shot 1 subtitles.
+- `koko_studio/kuchipaku.py`: support actual `half_bgr`/`half_alp`/`wide_bgr`/`wide_alp` keys in `koko_mouth_sprites.npz` with procedural closed-smile curve generation.
+
 ## [5.3.0] - 2026-12-23
 
 ### Added

@@ -59,14 +59,13 @@ def build_16x9_normalize_vf(
     if source_duration_sec > 0 and target_duration_sec > source_duration_sec:
         ratio = min(1.25, target_duration_sec / source_duration_sec)
         stretched = source_duration_sec * ratio
-        pad_sec = max(0.0, target_duration_sec - stretched)
-        parts = [scale_crop, f"setpts={ratio:.4f}*PTS"]
-        if pad_sec > 0.01:
-            parts.append(f"tpad=stop_mode=clone:stop_duration={pad_sec:.3f}")
-        parts.append(f"trim=0:{target_duration_sec:.3f},setpts=PTS-STARTPTS")
+        pad_sec = max(0.0, target_duration_sec - stretched) + 0.5
+        parts = [scale_crop, f"setpts={ratio:.4f}*PTS", f"fps={MASTER_FPS}"]
+        parts.append(f"tpad=stop_mode=clone:stop_duration={pad_sec:.3f}")
+        parts.append(f"trim=0:{target_duration_sec:.3f},setpts=PTS-STARTPTS,fps={MASTER_FPS}")
         return ",".join(parts)
 
-    return f"{scale_crop},trim=0:{target_duration_sec:.3f},setpts=PTS-STARTPTS"
+    return f"{scale_crop},trim=0:{target_duration_sec:.3f},setpts=PTS-STARTPTS,fps={MASTER_FPS}"
 
 
 def build_9x16_crop_vf(pan_mode: PanType, shot_duration_sec: float) -> str:

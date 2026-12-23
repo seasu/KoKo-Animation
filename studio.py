@@ -147,11 +147,27 @@ def generate_facelock_keyframe(
     edited = pipe(
         image=ref_img,
         prompt=edit_prompt,
+        width=MASTER_W_16X9,
+        height=MASTER_H_16X9,
         num_inference_steps=28,
         true_cfg_scale=4.0,
         generator=gen,
     ).images[0]
-    edited = edited.resize((MASTER_W_16X9, MASTER_H_16X9), Image.Resampling.LANCZOS)
+    # Aspect-preserving cover-crop to 1248x704 (NEVER stretch faces!)
+    ew, eh = edited.size
+    target_ar = MASTER_W_16X9 / MASTER_H_16X9
+    cur_ar = ew / eh
+    if abs(cur_ar - target_ar) > 0.02:
+        if cur_ar < target_ar:
+            new_h = int(round(ew / target_ar))
+            top = max(0, (eh - new_h) // 3)  # preserve upper face/ears
+            edited = edited.crop((0, top, ew, top + new_h))
+        else:
+            new_w = int(round(eh * target_ar))
+            left = (ew - new_w) // 2
+            edited = edited.crop((left, 0, left + new_w, eh))
+    if edited.size != (MASTER_W_16X9, MASTER_H_16X9):
+        edited = edited.resize((MASTER_W_16X9, MASTER_H_16X9), Image.Resampling.LANCZOS)
 
     out_path = kf_dir / f"shot{shot_id}.jpg"
     edited.save(out_path, quality=95)
@@ -455,6 +471,8 @@ def assemble_episode(script_dict: dict[str, Any]) -> dict[str, str]:
         src_dur = probe_duration_sec(raw_clip)
         vo_dur = probe_duration_sec(vo_path)
         delay = vo_delay_for_shot(shot.native_s2v)
+        if shot.shot_id == script.shots[0].shot_id and not shot.native_s2v:
+            delay = max(delay, COVER_TRANSITION_SEC + 0.10)
         tail_pad = 0.65 if shot.end_card else 0.45
         target_dur = max(vo_dur + delay + tail_pad, src_dur if shot.native_s2v else shot.duration_sec)
 
@@ -693,13 +711,16 @@ def assemble_episode(script_dict: dict[str, Any]) -> dict[str, str]:
         cmd += ["-i", str(master_audio)]
 
         xf_filters: list[str] = []
-        prev_label = "[0:v]"
+        for idx in range(len(all_vids)):
+            xf_filters.append(f"[{idx}:v]setpts=PTS-STARTPTS,fps={MASTER_FPS},format=yuv420p[vin{idx}]")
+
+        prev_label = "[vin0]"
         offset = COVER_DURATION_SEC - COVER_TRANSITION_SEC
         for idx in range(1, len(all_vids)):
             dur_xf = COVER_TRANSITION_SEC if idx == 1 else SHOT_XFADE_SEC
             out_label = f"[vx{idx}]"
             xf_filters.append(
-                f"{prev_label}[{idx}:v]xfade=transition=fade:duration={dur_xf:.3f}:offset={offset:.3f}{out_label}"
+                f"{prev_label}[vin{idx}]xfade=transition=fade:duration={dur_xf:.3f}:offset={offset:.3f}{out_label}"
             )
             prev_label = out_label
             if idx < len(all_vids) - 1:
@@ -753,9 +774,15 @@ def _parse_shot_filter(shots_arg: str, all_ids: list[int]) -> set[int]:
 
 
 def _download_vol_path(remote_rel: str, local_dest: Path) -> None:
-    local_dest.parent.mkdir(parents=True, exist_ok=True)
+    if "." not in local_dest.name:
+        # Directory download: modal volume get places folder inside local_dest.parent
+        local_dest.parent.mkdir(parents=True, exist_ok=True)
+        dest_arg = str(local_dest.parent)
+    else:
+        local_dest.parent.mkdir(parents=True, exist_ok=True)
+        dest_arg = str(local_dest)
     subprocess.run(
-        ["modal", "volume", "get", VOLUME_NAME, remote_rel, str(local_dest), "--force"],
+        ["modal", "volume", "get", VOLUME_NAME, remote_rel, dest_arg, "--force"],
         check=False,
     )
 
