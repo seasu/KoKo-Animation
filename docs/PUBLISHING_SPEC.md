@@ -92,4 +92,5 @@ modal run publish.py --episode episodes/ep07_template --platforms x,bluesky
 2. **Modal Volume `anime-studio-cache`（工作熱層）**：放模型快取、聲紋檔與進行中集數。發佈完成確認無誤後，可安全清除中間檔（`clips/`、試音檔）釋放空間。
 3. **冷備份母帶層（建議保留 `final/` 原檔，勿只靠 YouTube）**：
    - YouTube 會二次壓縮畫質，未來剪年度合輯或重配音時仍需要無損母帶。
-   - **推薦 Cloudflare R2（每月 10 GB 免費＋免流量費）**：兼任 Meta/Threads 拉片中繼 URL 與 400 集母帶冷備份（或偶爾備份至 Google Drive 15 GB 免費空間）。
+   - **主備份：Google Drive（15 GB 免費）** — 方便手機／電腦隨時預覽播放與剪輯合輯（約可存 500+ 集雙版母帶）。
+   - **發佈暫存直連 URL（給 Meta / Threads 拉片用）**：使用 Modal 臨時端點或 Cloudflare R2（每月 10 GB 免費），發完即可清理。

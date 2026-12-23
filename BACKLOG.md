@@ -38,6 +38,7 @@
 - [ ] **Whisper 反向聽寫自動 QA 整合**：在 `--stage qa` 啟用 `faster-whisper` 自動比對 TTS 語音與腳本一致度。
 
 ### 低優先（P2）
+- [ ] **KoKo 官方網站（GitHub Pages）**：善用 Public Repo 免費 GitHub Pages（`https://seasu.github.io/KoKo-Animation/`），展示 KoKo 角色介紹、雙路線作品集與 `PUBLISH_HISTORY.md` 自動連動各平台影片連結。
 - [ ] **評估 `MediaTek-Research/BreezyVoice`**：台灣繁中原生注音標記 TTS 測試，免繁簡轉換。
 - [ ] **多角色擴充**：如未來新增配角，於 `docs/characters/<char_id>.md` 與 `koko_studio/characters.py` 註冊。
 
