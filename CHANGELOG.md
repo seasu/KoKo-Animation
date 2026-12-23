@@ -3,6 +3,11 @@
 All notable changes to **KoKo Studio Pipeline** (`studio.py` & `koko_studio/`) are documented here.
 Routine episode scripts and backlog status updates are tracked in `BACKLOG.md` and `SESSION_STATE.md`.
 
+## [5.3.7] - 2026-12-24
+
+### Fixed
+- `koko_studio/kuchipaku.py` & `episodes/ep06_weya_anime/script.json`: widened solid erase plateau from 0.72 to 0.82 and shifted Shot 3 erase box to `[588, 294, 74, 48]`, completely eliminating the faint upper-lip ghosting during the 00:23–00:25 laughing head-tilt.
+
 ## [5.3.6] - 2026-12-24
 
 ### Fixed

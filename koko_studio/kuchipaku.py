@@ -253,8 +253,8 @@ def erase_mouth_skin_plane(
         coef, *_ = np.linalg.lstsq(A, vals, rcond=None)
         plane[:, :, c] = np.clip((M @ coef).reshape(ph, pw), 0, 255)
 
-    # Solid 100% erase up to dist=0.72, smooth feather 0.72..1.00
-    alpha = np.clip((1.0 - dist_inner) / 0.28, 0.0, 1.0)[:, :, None].astype(np.float32)
+    # Solid 100% erase up to dist=0.82, crisp soft feather 0.82..1.00 (no semi-transparent lip ghosting)
+    alpha = np.clip((1.0 - dist_inner) / 0.18, 0.0, 1.0)[:, :, None].astype(np.float32)
     out = frame_bgr.copy()
     blended = patch_bgr.astype(np.float32) * (1.0 - alpha) + plane * alpha
     out[by0:by1, bx0:bx1] = np.clip(blended, 0, 255).astype(np.uint8)
