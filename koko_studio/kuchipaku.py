@@ -19,13 +19,22 @@ from typing import Sequence
 import numpy as np
 
 
-def compute_rms_envelope(wav_path: str | Path, num_frames: int, video_fps: float = 24.0) -> np.ndarray:
-    """Compute per-frame normalized RMS energy [0, 1] from a mono/stereo WAV file."""
+def compute_rms_envelope(
+    wav_path: str | Path,
+    num_frames: int,
+    video_fps: float = 24.0,
+    vo_delay_sec: float = 0.0,
+) -> np.ndarray:
+    """Compute per-frame normalized RMS energy [0, 1] aligned with vo_delay_sec."""
     import soundfile as sf  # type: ignore
 
     audio, sr = sf.read(str(wav_path), dtype="float32")
     if audio.ndim > 1:
         audio = audio.mean(axis=1)
+
+    delay_samples = max(0, int(round(vo_delay_sec * sr)))
+    if delay_samples > 0:
+        audio = np.concatenate([np.zeros(delay_samples, dtype=np.float32), audio])
 
     samples_per_frame = max(1, int(round(sr / video_fps)))
     rms = np.zeros(num_frames, dtype=np.float32)
@@ -36,7 +45,8 @@ def compute_rms_envelope(wav_path: str | Path, num_frames: int, video_fps: float
             seg = audio[s0:s1]
             rms[i] = float(np.sqrt(np.mean(seg * seg)))
 
-    peak = float(np.percentile(rms, 95)) if num_frames > 0 else 0.0
+    nonzero = rms[rms > 1e-4]
+    peak = float(np.percentile(nonzero, 95)) if len(nonzero) > 0 else 0.0
     if peak > 1e-6:
         rms = np.clip(rms / peak, 0.0, 1.0)
     return rms
@@ -183,19 +193,60 @@ def _load_mouth_sprites(sprites_npz: str | Path) -> tuple[np.ndarray, np.ndarray
     return closed_sp, half_sp, wide_sp
 
 
+def _build_watercolor_mouth_sprites(sw: int = 128, sh: int = 84) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Generate style-matched soft watercolor-anime 3-state RGBA mouth sprites for KoKo."""
+    import cv2  # type: ignore
+
+    ink_rgba = (94, 58, 50, 235)        # Soft warm chocolate-brown ink outline
+    cavity_rgba = (176, 98, 92, 240)    # Muted warm rose interior
+    tongue_rgba = (228, 152, 146, 240)  # Soft peach-pink tongue
+    teeth_rgba = (252, 246, 240, 245)   # Warm off-white upper teeth highlight
+
+    # 1. Closed gentle smile curve
+    closed = np.zeros((sh, sw, 4), dtype=np.uint8)
+    c_pts = np.array(
+        [[int(sw * 0.24), int(sh * 0.48)], [int(sw * 0.40), int(sh * 0.56)],
+         [int(sw * 0.50), int(sh * 0.58)], [int(sw * 0.60), int(sh * 0.56)],
+         [int(sw * 0.76), int(sh * 0.48)]],
+        dtype=np.int32,
+    )
+    cv2.polylines(closed, [c_pts], False, ink_rgba, thickness=4, lineType=cv2.LINE_AA)
+
+    # 2. Half-open soft oval mouth
+    half = np.zeros((sh, sw, 4), dtype=np.uint8)
+    cv2.ellipse(half, (sw // 2, int(sh * 0.52)), (int(sw * 0.24), int(sh * 0.16)), 0, 0, 360, cavity_rgba, -1, cv2.LINE_AA)
+    cv2.ellipse(half, (sw // 2, int(sh * 0.58)), (int(sw * 0.16), int(sh * 0.09)), 0, 0, 360, tongue_rgba, -1, cv2.LINE_AA)
+    cv2.ellipse(half, (sw // 2, int(sh * 0.45)), (int(sw * 0.18), int(sh * 0.05)), 0, 0, 180, teeth_rgba, -1, cv2.LINE_AA)
+    cv2.ellipse(half, (sw // 2, int(sh * 0.52)), (int(sw * 0.24), int(sh * 0.16)), 0, 0, 360, ink_rgba, 3, cv2.LINE_AA)
+
+    # 3. Wide-open cheerful anime D-mouth
+    wide = np.zeros((sh, sw, 4), dtype=np.uint8)
+    cv2.ellipse(wide, (sw // 2, int(sh * 0.52)), (int(sw * 0.30), int(sh * 0.27)), 0, 0, 360, cavity_rgba, -1, cv2.LINE_AA)
+    cv2.ellipse(wide, (sw // 2, int(sh * 0.64)), (int(sw * 0.21), int(sh * 0.13)), 0, 0, 360, tongue_rgba, -1, cv2.LINE_AA)
+    cv2.ellipse(wide, (sw // 2, int(sh * 0.38)), (int(sw * 0.23), int(sh * 0.07)), 0, 0, 180, teeth_rgba, -1, cv2.LINE_AA)
+    cv2.ellipse(wide, (sw // 2, int(sh * 0.52)), (int(sw * 0.30), int(sh * 0.27)), 0, 0, 360, ink_rgba, 3, cv2.LINE_AA)
+
+    return closed, half, wide
+
+
 def apply_kuchipaku_v4(
     in_video: str | Path,
     vo_wav: str | Path,
-    sprites_npz: str | Path,
+    sprites_npz: str | Path | None,
     out_video: str | Path,
     mouth_box: Sequence[int],
     base_tilt_deg: float = 0.0,
+    vo_delay_sec: float = 0.0,
+    use_watercolor_style: bool = True,
 ) -> None:
     """Run Zero-GPU Real-Art Kuchipaku v4 on an anime clip using CPU OpenCV."""
     import cv2  # type: ignore
     from scipy.signal import savgol_filter  # type: ignore
 
-    closed_sp, half_sp, wide_sp = _load_mouth_sprites(sprites_npz)
+    if use_watercolor_style or sprites_npz is None or not Path(sprites_npz).exists():
+        closed_sp, half_sp, wide_sp = _build_watercolor_mouth_sprites()
+    else:
+        closed_sp, half_sp, wide_sp = _load_mouth_sprites(sprites_npz)
 
     cap = cv2.VideoCapture(str(in_video))
     fps = cap.get(cv2.CAP_PROP_FPS) or 24.0
@@ -213,9 +264,9 @@ def apply_kuchipaku_v4(
         raise RuntimeError(f"No frames read from {in_video}")
 
     n_frames = len(frames)
-    rms = compute_rms_envelope(vo_wav, n_frames, video_fps=fps)
+    rms = compute_rms_envelope(vo_wav, n_frames, video_fps=fps, vo_delay_sec=vo_delay_sec)
 
-    # Dark-ink upper-face PyrLK tracking (excludes bright steam/blush)
+    # Dark-ink upper-face PyrLK tracking (excludes bright steam/blush, clamped against chin drift)
     mx, my, mw, mh = [float(v) for v in mouth_box]
     init_cx, init_cy = mx + mw / 2.0, my + mh / 2.0
 
@@ -248,10 +299,10 @@ def apply_kuchipaku_v4(
                     if M is not None:
                         step_scale = float(np.hypot(M[0, 0], M[1, 0]))
                         step_angle = float(np.degrees(np.arctan2(M[1, 0], M[0, 0])))
-                        cum_dx += float(M[0, 2])
-                        cum_dy += float(M[1, 2])
-                        cum_scale = float(np.clip(cum_scale * step_scale, 0.85, 1.15))
-                        cum_tilt = float(np.clip(cum_tilt - step_angle, -15.0, 15.0))
+                        cum_dx = float(np.clip(cum_dx + float(M[0, 2]), -14.0, 14.0))
+                        cum_dy = float(np.clip(cum_dy + float(M[1, 2]), -14.0, 14.0))
+                        cum_scale = float(np.clip(cum_scale * step_scale, 0.92, 1.08))
+                        cum_tilt = float(np.clip(cum_tilt - step_angle, -12.0, 12.0))
                     prev_pts = good_new.reshape(-1, 1, 2)
             dx_arr[i], dy_arr[i], scale_arr[i], tilt_arr[i] = cum_dx, cum_dy, cum_scale, cum_tilt
             prev_gray = cur_gray

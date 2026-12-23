@@ -476,39 +476,18 @@ def assemble_episode(script_dict: dict[str, Any]) -> dict[str, str]:
         tail_pad = 0.65 if shot.end_card else 0.45
         target_dur = max(vo_dur + delay + tail_pad, src_dur if shot.native_s2v else shot.duration_sec)
 
-        clip_for_norm = raw_clip
-        # Optional Zero-GPU Kuchipaku v4 for 2D anime talking shots
-        if (
-            script.mode == "anime"
-            and not shot.native_s2v
-            and shot.kuchipaku_mouth_box is not None
-            and MOUTH_SPRITES_PATH.exists()
-        ):
-            from koko_studio.kuchipaku import apply_kuchipaku_v4
-
-            kuchi_clip = work_dir / f"shot{shot.shot_id}_kuchipaku.mp4"
-            apply_kuchipaku_v4(
-                in_video=raw_clip,
-                vo_wav=vo_path,
-                sprites_npz=MOUTH_SPRITES_PATH,
-                out_video=kuchi_clip,
-                mouth_box=shot.kuchipaku_mouth_box,
-                base_tilt_deg=shot.kuchipaku_base_tilt_deg,
-            )
-            clip_for_norm = kuchi_clip
-
         vf_16x9 = build_16x9_normalize_vf(
             target_duration_sec=target_dur,
             native_s2v=shot.native_s2v,
             source_duration_sec=src_dur,
         )
-        c16 = work_dir / f"shot{shot.shot_id}_base24.mp4"
+        c16_pre = work_dir / f"shot{shot.shot_id}_pre24.mp4"
         subprocess.run(
             [
                 "ffmpeg",
                 "-y",
                 "-i",
-                str(clip_for_norm),
+                str(raw_clip),
                 "-vf",
                 vf_16x9,
                 "-an",
@@ -520,10 +499,48 @@ def assemble_episode(script_dict: dict[str, Any]) -> dict[str, str]:
                 "fast",
                 "-pix_fmt",
                 "yuv420p",
-                str(c16),
+                str(c16_pre),
             ],
             check=True,
         )
+
+        # Apply Zero-GPU Kuchipaku v4 AFTER 24fps CFR normalization so lip-sync matches full VO timeline!
+        c16 = work_dir / f"shot{shot.shot_id}_base24.mp4"
+        if script.mode == "anime" and not shot.native_s2v and shot.kuchipaku_mouth_box is not None:
+            from koko_studio.kuchipaku import apply_kuchipaku_v4
+
+            kuchi_raw = work_dir / f"shot{shot.shot_id}_kuchipaku.mp4"
+            apply_kuchipaku_v4(
+                in_video=c16_pre,
+                vo_wav=vo_path,
+                sprites_npz=MOUTH_SPRITES_PATH if MOUTH_SPRITES_PATH.exists() else None,
+                out_video=kuchi_raw,
+                mouth_box=shot.kuchipaku_mouth_box,
+                base_tilt_deg=shot.kuchipaku_base_tilt_deg,
+                vo_delay_sec=delay,
+                use_watercolor_style=True,
+            )
+            subprocess.run(
+                [
+                    "ffmpeg",
+                    "-y",
+                    "-i",
+                    str(kuchi_raw),
+                    "-an",
+                    "-c:v",
+                    "libx264",
+                    "-crf",
+                    "16",
+                    "-preset",
+                    "fast",
+                    "-pix_fmt",
+                    "yuv420p",
+                    str(c16),
+                ],
+                check=True,
+            )
+        else:
+            c16 = c16_pre
 
         vf_9x16 = build_9x16_crop_vf(shot.pan_9x16, target_dur)
         c9 = work_dir / f"shot{shot.shot_id}_9x16.mp4"

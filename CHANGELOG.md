@@ -3,6 +3,11 @@
 All notable changes to **KoKo Studio Pipeline** (`studio.py` & `koko_studio/`) are documented here.
 Routine episode scripts and backlog status updates are tracked in `BACKLOG.md` and `SESSION_STATE.md`.
 
+## [5.3.3] - 2026-12-23
+
+### Fixed
+- `koko_studio/kuchipaku.py` & `studio.py`: run Zero-GPU Kuchipaku v4 AFTER 24fps CFR normalization with exact `vo_delay_sec` alignment, add style-matched watercolor 3-state mouth sprites for `koko_char_ref.jpg`, and clamp PyrLK optical flow drift to ±14px so anime lip-sync stays pixel-accurate across the full dialogue.
+
 ## [5.3.2] - 2026-12-23
 
 ### Changed
