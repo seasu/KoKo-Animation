@@ -1,13 +1,13 @@
 # SESSION_STATE.md — Active Handoff Baton
 
-- **Last Updated**: 2026-12-23 23:25 (+08:00)
-- **Pipeline Version**: `5.3.0`
+- **Last Updated**: 2026-12-24 01:02 (+08:00)
+- **Pipeline Version**: `5.3.8`
 - **Production Cadence**: Continuous production within Modal monthly $30 free quota (Usage Limit $28)
 - **GitHub Visibility**: Public (`https://github.com/seasu/KoKo-Animation`)
 - **Google Drive Archive**: `KoKo-Animation` (`1ZDwUZW7mrAsg5Jf290X8vUlCnPdXUMag`) — `anime_jp/` + `liveaction_tw/`
 - **Modal Workspace / Volume**: `seasuwang` (`main`) / `anime-studio-cache`
-- **Active Episode**: `ep06_weya_anime` (2D Anime + `ja-JP` Japanese VO — Gate 1/2/3 PASSED, awaiting user review on Google Drive)
-- **Current Gate**: User Final Approval → Next up: `ep07_spring_cleaning` (2027-01-31)
+- **Active Episode**: `ep07_spring_cleaning` (2027-01-31 — Next up!)
+- **Current Gate**: Ready to start `ep07_spring_cleaning` (`ep06_weya_anime` APPROVED & archived)
 
 ## Just Completed
 - Rebuilt unified KoKo Studio Pipeline v5 (`studio.py` + `koko_studio/*` + `scripts/vol_sync.py` + `scripts/handoff.py`).
@@ -21,12 +21,9 @@
 - Inspected `ep06_weya_liveaction` on Modal Volume: confirmed 6-shot structure, `bgm_solo_harp.wav` (reusable), and existing `vo_jp/` folder.
 
 ## Next Exact Actions
-1. Inspect `/vol/episodes/ep06_weya_liveaction/vo_jp/` to confirm whether existing Japanese VO files can be reused directly for `ep06_weya_anime`.
-2. Create `episodes/ep06_weya_anime/script.json` (`mode: "anime"`, `lang: "ja-JP"`, anchored to `/vol/voices/koko_char_ref.jpg`).
-3. Run Gate 1 keyframes and review before GPU video rendering:
-   ```bash
-   modal run studio.py --episode episodes/ep06_weya_anime --stage keyframes --download
-   ```
+1. Tomorrow: import legacy `ep01`–`ep06` `script.json` files from the other machine into `episodes/`.
+2. Start `ep07_spring_cleaning` (`2027-01-31`, `mode: "anime"`, `lang: "ja-JP"`) following the proven `v5.3.8` Kuchipaku v4.1 + Telea + high-impact Frame-0 cover SOP.
+3. Configure `koko-social-secrets` on Modal + `MODAL_TOKEN_ID/SECRET` on GitHub Actions to enable automated optimal-slot publishing.
 
 ## Open Items
 - Tomorrow: import legacy `ep01`–`ep06` `script.json` files from the other machine into `episodes/`.

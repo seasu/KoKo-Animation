@@ -50,5 +50,8 @@ Keep the exact same 2D anime calico cat-ear girl KoKo from the reference image (
 warm golden-hour Japanese 2D anime food illustration, soft delicate hand-drawn ink outlines, gentle cel shading and watercolor warmth, Makoto Shinkai and Kyoto Animation inspired lighting, rising gentle steam, [INSERT FOOD AND TABLE SETTING HERE], no people, no hands, no text
 ```
 
-### 說話鏡動畫 Prompt 鐵則（防 Kuchipaku 雙嘴）
-- 所有要走 Zero-GPU Kuchipaku v4 對嘴的 2D 說話鏡，`video_prompt` **必須明確寫入 `mouth stays gently closed`**，避免 `Wan2.2-TI2V-5B` 自行把嘴巴大幅張開而超出安全抹除區。
+### 說話鏡動畫與 Kuchipaku v4.1 黃金 SOP（已於 `ep06_weya_anime` 驗證通過）
+1. **源頭防雙嘴**：所有 2D 說話鏡的 `video_prompt` **必須明確寫入 `mouth stays gently closed`**，避免 `Wan2.2-TI2V-5B` 自行大張嘴。
+2. **禁止肉眼估座標**：先用 20px 像素網格精測每鏡 Frame 0 嘴部 `(x, y, w, h)`（誤差 ±1px），並將「抹除寬度」與「繪製嘴寬（上限 58px）」解耦。
+3. **無縫膚色抹除**：一律使用 `cv2.INPAINT_TELEA` 邊界修復＋柔焦擴散＋餘弦羽化（取代線性平面，徹底杜絕腮紅上的白色光暈）。
+4. **零漂移剛體追蹤**：使用 Frame-0 錨定的 `cv2.findTransformECC(MOTION_EUCLIDEAN)` 並取 `cv2.invertAffineTransform(warp)`，同步追蹤位移與歪頭旋轉角度。
