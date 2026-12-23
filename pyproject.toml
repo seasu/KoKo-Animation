@@ -1,0 +1,17 @@
+[project]
+name = "koko-animation"
+version = "5.0.0"
+description = "KoKo Studio Pipeline v5 — Zero-Cost Cloud AI Video Generation on Modal.com"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "modal>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

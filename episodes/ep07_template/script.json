@@ -1,0 +1,68 @@
+{
+  "episode_id": "ep07_template",
+  "title_tc": "冬天必吃的台灣宵夜！",
+  "subtitle_cover_tc": "冬天必吃的台灣宵夜！",
+  "publish_date": "20270130",
+  "mode": "liveaction",
+  "lang": "zh-TW",
+  "hero_ref_shot": 1,
+  "bgm": {
+    "instrument": "harp",
+    "prompt": "warm cozy nocturnal solo acoustic harp melody, gentle lullaby pace",
+    "duration_sec": 46.0,
+    "seed": 707,
+    "steps": 16,
+    "volume": 0.22
+  },
+  "shots": [
+    {
+      "shot_id": 1,
+      "subtitle_tc": "天冷的時候，大家晚上最想吃什麼宵夜喔？",
+      "tts_text": "天冷的时候，大家晚上最想吃什么宵夜哦？",
+      "keyframe_prompt": "Japanese live-action cinema, 50mm f/1.2, soft luminous skin, baby-face 17yo East Asian girl with rounded fluffy calico cat ears, cozy warm night cafe interior, soft amber bokeh lights, wearing cream knit sweater, natural gentle smile looking into lens, shallow depth of field, 35mm film grain",
+      "video_prompt": "Japanese live-action cinema, 50mm f/1.2, subtle natural head movement, blinking eyes, gentle expressive speech, warm night cafe bokeh",
+      "use_face_lock": false,
+      "native_s2v": true,
+      "pan_9x16": "center",
+      "seed": 7001,
+      "duration_sec": 5.0
+    },
+    {
+      "shot_id": 2,
+      "subtitle_tc": "熱騰騰的刈包一打開，花生粉跟控肉香氣超迷人！",
+      "tts_text": "热腾腾的挂包一打开，花生粉跟控肉香气超迷人！",
+      "keyframe_prompt": "35mm food photography close-up of freshly steamed Taiwanese gua bao pork belly bun on warm ceramic plate, rising white steam, crushed peanut powder and pickled mustard greens, golden night market lighting, shallow depth of field, natural film grain",
+      "video_prompt": "slow cinematic push-in on steaming Taiwanese gua bao pork belly bun, gentle rising steam in warm golden lighting, 24fps film motion",
+      "use_face_lock": false,
+      "native_s2v": false,
+      "pan_9x16": "pan_left_to_right",
+      "seed": 7002,
+      "duration_sec": 5.0
+    },
+    {
+      "shot_id": 3,
+      "subtitle_tc": "再配上一碗熱呼呼的湯圓，整個人瞬間就暖起來了！",
+      "tts_text": "再配上一碗热呼呼的汤圆，整个人瞬间就暖起来了！",
+      "face_edit_prompt": "Keep the exact same girl face and fluffy calico cat ears from the reference image, now gently cupping both cheeks with a delighted surprised smile in a warm night cafe, soft amber lighting, 50mm f/1.2",
+      "video_prompt": "Japanese live-action cinema, expressive delighted smile, natural blinking and subtle cat ear twitch while speaking warmly",
+      "use_face_lock": true,
+      "native_s2v": true,
+      "pan_9x16": "center",
+      "seed": 7003,
+      "duration_sec": 5.0
+    },
+    {
+      "shot_id": 4,
+      "subtitle_tc": "你心目中的第一名宵夜是什麼？留言告訴我喔！",
+      "tts_text": "你心目中的第一名宵夜是什么？留言告诉我哦！",
+      "face_edit_prompt": "Keep the exact same girl face and fluffy calico cat ears from the reference image, holding a warm ceramic cup of hot tea with both hands, cozy warm smile looking at camera, soft night bokeh, 50mm f/1.2",
+      "video_prompt": "Japanese live-action cinema, warm friendly farewell smile holding hot tea cup, natural blinking and breathing through the ending",
+      "use_face_lock": true,
+      "native_s2v": true,
+      "end_card": true,
+      "pan_9x16": "center",
+      "seed": 7004,
+      "duration_sec": 5.5
+    }
+  ]
+}

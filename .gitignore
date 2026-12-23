@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets & local Modal config
+.env
+.env.*
+.modal.toml
+
+# Large media & generated outputs (stored on Modal Volume anime-studio-cache)
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.flac
+*.npz
+*.png
+*.jpg
+*.jpeg
+*.webp
+episodes/*/review/
+episodes/*/outputs/
+episodes/*/final/
+
+# macOS
+.DS_Store
