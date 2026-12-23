@@ -12,8 +12,8 @@
 | `ep01_winter_solstice` | 冬至 | 2026-12-22 | `anime` / `ja-JP` | ✅ 完成 | ✅ | ✅ | ✅ | Modal Volume 已存雙版母帶 |
 | `ep02_christmas_secrets` | 聖誕節 | 2026-12-25 | `anime` / `ja-JP` | ✅ 完成 | ✅ | ✅ | ✅ | v5.3.9 重製完成（分割大字封面 + Kuchipaku v4.2），已原地更新至 Google Drive |
 | `ep03_new_years_day` | 元旦 | 2027-01-01 | `anime` / `ja-JP` | ✅ 完成 | ✅ | ✅ | ✅ | v5.3.9 重製完成（分割大字封面 + Kuchipaku v4.2），已原地更新至 Google Drive |
-| `ep04_minor_cold` | 小寒 | 2027-01-05 | `anime` / `ja-JP` | 🔧 重製中 | ✅ | ✅ | ⏳ | Shot 1/5/6 與封面已完美；待確認 Shot 3（張大嘴大笑原片）是否重算 |
-| `ep05_winter_vacation` | 寒假 | 2027-01-21 | `anime` / `ja-JP` | 🔧 重製中 | ✅ | ✅ | ⏳ | Shot 3/5/6 與封面已完美；待確認 Shot 1（張大嘴歡呼原片）是否重算 |
+| `ep04_minor_cold` | 小寒 | 2027-01-05 | `anime` / `ja-JP` | ✅ 完成 | ✅ | ✅ | ✅ | v5.3.9 重製完成（分割大字封面 + Shot 1/5/6 Kuchipaku v4.2，Shot 3 保留原大跳躍歡呼），已原地更新至 Google Drive |
+| `ep05_winter_vacation` | 寒假 | 2027-01-21 | `anime` / `ja-JP` | ✅ 完成 | ✅ | ✅ | ✅ | v5.3.9 重製完成（分割大字封面 + Shot 3/5/6 Kuchipaku v4.2，Shot 1 保留原大跳躍歡呼），已原地更新至 Google Drive |
 | `ep06_weya_liveaction` | 尾牙（實拍實驗版） | 2027-01-23 | `liveaction` / `zh-TW` | ✅ 完成 | ✅ | ✅ | ✅ | 首支實拍真人 S2V＋台配驗證成功 |
 | **`ep06_weya_anime`** | **尾牙（2D 動漫正式版）** | **2027-01-23** | **`anime` / `ja-JP`** | ✅ **完成** | ✅ | ✅ | ✅ | 使用者驗收通過！已存 Google Drive `anime_jp/episodes/ep06_weya_anime/` 與 `publish.json` |
 | `ep07_spring_cleaning` | 送神＆年前大掃除／辦年貨 | 2027-01-31 | `anime` / `ja-JP` | 📋 規劃中 | ⬜ | ⬜ | ⬜ | 接續尾牙後進入過年倒數 |
