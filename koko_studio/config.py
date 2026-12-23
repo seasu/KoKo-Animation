@@ -37,6 +37,24 @@ VOICE_REFS = {
 }
 
 MOUTH_SPRITES_PATH = VOICES_DIR / "koko_mouth_sprites.npz"
+CHAR_REF_PATH = VOICES_DIR / "koko_char_ref.jpg"
+
+# Canonical KoKo visual prompts derived from assets/koko_char_ref.jpg
+KOKO_VISUAL_PROMPT_ANIME = (
+    "warm golden-hour Japanese 2D anime illustration, soft delicate hand-drawn ink outlines, "
+    "gentle cel shading, cute 17yo calico cat-ear girl KoKo, fluffy tricolor bob hair "
+    "(warm orange-ginger on left side, creamy white center bangs with small ahoge, "
+    "dark chocolate brown on right side), matching calico cat ears (orange left ear, "
+    "dark brown right ear, soft pink inner ears), warm golden-amber eyes, soft rosy blush, "
+    "calico cat tail with dark brown tip, wearing oversized cream cable-knit sweater, "
+    "terracotta red knit scarf with fringe, brown pleated skirt"
+)
+KOKO_VISUAL_PROMPT_LIVEACTION = (
+    "Japanese live-action cinema, 50mm f/1.2, soft luminous skin, baby-face 17yo East Asian girl "
+    "with rounded fluffy calico cat ears (orange-ginger left ear, dark brown right ear) and "
+    "subtle calico-highlighted warm chestnut bob hair, warm amber eyes, wearing oversized cream "
+    "cable-knit sweater and terracotta red knit scarf, warm golden-hour bokeh, 35mm film grain"
+)
 
 
 def resolve_voice_ref(lang: str, emotion: str = "default") -> tuple[Path, Path]:

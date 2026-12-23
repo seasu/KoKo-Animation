@@ -23,6 +23,7 @@ venv/
 *.npz
 *.png
 *.jpg
+!assets/koko_char_ref.jpg
 *.jpeg
 *.webp
 episodes/*/review/
