@@ -38,6 +38,9 @@
    - NEVER commit `.mp4`, `.wav`, `.npz`, `.env`, `.modal.toml`, or temporary review outputs (except canonical character refs explicitly whitelisted in `.gitignore`, e.g. `assets/koko_char_ref.jpg`).
    - **Hot working storage**: Modal Volume `anime-studio-cache` (`/vol/`).
    - **Cold master archive**: Google Drive `KoKo-Animation` (`1ZDwUZW7mrAsg5Jf290X8vUlCnPdXUMag`), split by track (`anime_jp/` with JP voice + 2D char ref + Kuchipaku sprites vs `liveaction_tw/` with TW voice ref) and by aspect ratio in filenames (`_16x9_` / `_9x16_`). See `docs/PUBLISHING_SPEC.md` Section 6 for exact Folder IDs.
+5. **No Silent Pipeline Shortcuts (Mandatory Escalation)**:
+   - NEVER silently disable, skip, or downgrade any required pipeline stage (e.g., Kuchipaku lip-sync, S2V, QA gates, cover title, dual-aspect output).
+   - If a step hits a visual/technical mismatch or blocker, STOP, report the exact issue to the user, and propose concrete options before proceeding.
 
 ---
 
