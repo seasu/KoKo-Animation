@@ -119,11 +119,13 @@ def build_ass_subtitles(
     if aspect == "16x9":
         play_x, play_y = 1248, 704
         font_size, outline, margin_l, margin_r, margin_v = 64, 4.0, 40, 40, 34
-        cover_size = 76
+        cover_top_size, cover_bot_size, cover_sub_size = 98, 102, 32
+        cover_top_mv, cover_bot_mv, cover_sub_mv = 22, 68, 20
     elif aspect == "9x16":
         play_x, play_y = 720, 1280
         font_size, outline, margin_l, margin_r, margin_v = 58, 4.2, 36, 46, 195
-        cover_size = 66
+        cover_top_size, cover_bot_size, cover_sub_size = 86, 90, 28
+        cover_top_mv, cover_bot_mv, cover_sub_mv = 95, 250, 198
     else:
         raise ValueError(f"Unsupported aspect: {aspect}")
 
@@ -137,14 +139,17 @@ WrapStyle: 2
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Default,{font_name},{font_size},&H00FFFFFF,&H000000FF,&H00181818,&H80000000,-1,0,0,0,100,100,1,0,1,{outline},1.5,2,{margin_l},{margin_r},{margin_v},1
-Style: Cover,{font_name},{cover_size},&H0000E5FF,&H000000FF,&H00101010,&H90000000,-1,0,0,0,100,100,2,0,1,5.0,2.0,8,{margin_l},{margin_r},44,1
+Style: CoverTop,{font_name},{cover_top_size},&H0045E5FF,&H000000FF,&H00000000,&HB0000000,-1,0,0,0,100,100,2,0,1,7.0,3.5,8,28,28,{cover_top_mv},1
+Style: CoverBottom,{font_name},{cover_bot_size},&H00FFFFFF,&H000000FF,&H00000000,&HB0000000,-1,0,0,0,100,100,2,0,1,7.5,3.5,2,28,28,{cover_bot_mv},1
+Style: CoverSub,{font_name},{cover_sub_size},&H00E8E8E8,&H000000FF,&H00000000,&HA0000000,-1,0,0,0,100,100,1,0,1,3.0,1.5,2,28,28,{cover_sub_mv},1
+Style: Cover,{font_name},{cover_top_size},&H0045E5FF,&H000000FF,&H00000000,&HB0000000,-1,0,0,0,100,100,2,0,1,7.0,3.5,8,28,28,{cover_top_mv},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines = [header.rstrip("\n")]
     for ev in events:
-        if ev.style == "Cover":
+        if ev.style in ("Cover", "CoverTop", "CoverBottom", "CoverSub"):
             txt = ev.text_tc.strip().replace("\n", r"\N")
         else:
             txt = wrap_subtitle_9x16(ev.text_tc, max_chars=10) if aspect == "9x16" else ev.text_tc.strip().replace("\n", r"\N")

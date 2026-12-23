@@ -673,15 +673,22 @@ def assemble_episode(script_dict: dict[str, Any]) -> dict[str, str]:
             check=True,
         )
 
-    # 6. Build ASS subtitles (16:9 & 9:16)
-    sub_events: list[SubtitleEvent] = [
-        SubtitleEvent(
-            start_sec=0.0,
-            end_sec=COVER_DURATION_SEC,
-            text_tc=script.subtitle_cover_tc or script.title_tc,
-            style="Cover",
+    # 6. Build ASS subtitles (16:9 & 9:16) with high-impact Frame-0 thumbnail cover
+    cover_raw = (script.subtitle_cover_tc or script.title_tc).strip()
+    cover_lines = [ln.strip() for ln in cover_raw.replace("\\N", "\n").splitlines() if ln.strip()]
+    sub_events: list[SubtitleEvent] = []
+    if len(cover_lines) >= 2:
+        sub_events.append(SubtitleEvent(0.0, COVER_DURATION_SEC, cover_lines[0], style="CoverTop"))
+        sub_events.append(SubtitleEvent(0.0, COVER_DURATION_SEC, cover_lines[1], style="CoverBottom"))
+    elif cover_lines:
+        sub_events.append(SubtitleEvent(0.0, COVER_DURATION_SEC, cover_lines[0], style="CoverTop"))
+    if script.end_card_title_tc:
+        credit = (
+            f"{script.end_card_title_tc} · {script.end_card_cta_tc}"
+            if script.end_card_cta_tc
+            else script.end_card_title_tc
         )
-    ]
+        sub_events.append(SubtitleEvent(0.0, COVER_DURATION_SEC, credit, style="CoverSub"))
     for shot, st, dly, vp in zip(script.shots, shot_starts, shot_vo_delays, shot_vo_paths):
         vdur = probe_duration_sec(vp)
         sub_events.append(

@@ -3,6 +3,11 @@
 All notable changes to **KoKo Studio Pipeline** (`studio.py` & `koko_studio/`) are documented here.
 Routine episode scripts and backlog status updates are tracked in `BACKLOG.md` and `SESSION_STATE.md`.
 
+## [5.3.2] - 2026-12-23
+
+### Changed
+- Upgraded Frame-0 thumbnail cover in `koko_studio/text_utils.py` & `studio.py` to split top golden headline (`CoverTop`, 98px/86px) + bottom white punchline (`CoverBottom`, 102px/90px) + credit (`CoverSub`), keeping KoKo's face 100% clear in social thumbnails.
+
 ## [5.3.1] - 2026-12-23
 
 ### Fixed
