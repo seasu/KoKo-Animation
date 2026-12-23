@@ -349,10 +349,18 @@ def _track_head_ecc_rigid(
     g0_coarse = cv2.resize(gray0, (max(16, sw // 2), max(16, sh // 2)), interpolation=cv2.INTER_AREA)
     ch, cw = g0_coarse.shape[:2]
 
-    # Mask out the mouth region itself so mouth animation / changes don't bias tracking
-    mask = np.full((sh, sw), 255, dtype=np.uint8)
+    # Build a FACE-ONLY mask so static backgrounds (walls, shelves, scarves, shoulders)
+    # NEVER anchor ECC to 0 motion while the character's head tilts or lifts!
+    mask = np.zeros((sh, sw), dtype=np.uint8)
     mcx_s = int((init_cx - rx0) * s)
     mcy_s = int((init_cy - ry0) * s)
+    face_cy_s = int((init_cy - max(mw, mh) * 1.05 - ry0) * s)
+    face_rx_s = max(16, int(mw * 1.45 * s))
+    face_ry_s = max(18, int(mw * 1.55 * s))
+    cv2.ellipse(mask, (mcx_s, face_cy_s), (face_rx_s, face_ry_s), 0, 0, 360, 255, -1)
+    # Exclude scarf/collar below chin and mouth animation region itself
+    chin_cut_s = min(sh, int((init_cy + mh * 0.45 - ry0) * s))
+    mask[chin_cut_s:, :] = 0
     cv2.ellipse(mask, (mcx_s, mcy_s), (int(mw * 0.7 * s), int(mh * 0.8 * s)), 0, 0, 360, 0, -1)
     mask_coarse = cv2.resize(mask, (cw, ch), interpolation=cv2.INTER_NEAREST)
 
@@ -363,51 +371,98 @@ def _track_head_ecc_rigid(
     warp = np.eye(2, 3, dtype=np.float32)
     criteria_coarse = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 30, 1e-3)
     criteria = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 40, 1e-4)
+    prev_small = g0_small
+    use_sequential = False
+
+    def _compose_affine(d: np.ndarray, w: np.ndarray) -> np.ndarray:
+        D = np.vstack([d, [0.0, 0.0, 1.0]]).astype(np.float32)
+        W = np.vstack([w, [0.0, 0.0, 1.0]]).astype(np.float32)
+        return (D @ W)[:2, :]
 
     for i in range(1, n):
         gi = cv2.cvtColor(frames[i][ry0:ry1, rx0:rx1], cv2.COLOR_BGR2GRAY).astype(np.float32)
         gi_small = cv2.resize(gi, (sw, sh), interpolation=cv2.INTER_AREA)
         gi_coarse = cv2.resize(gi, (cw, ch), interpolation=cv2.INTER_AREA)
 
-        # Coarse pass initializes translation for large vertical/horizontal head motion
-        warp_init = warp.copy()
-        try:
-            wc = warp.copy()
-            wc[0, 2] *= s_coarse / s
-            wc[1, 2] *= s_coarse / s
-            _, wc = cv2.findTransformECC(
-                g0_coarse,
-                gi_coarse,
-                wc,
-                cv2.MOTION_EUCLIDEAN,
-                criteria_coarse,
-                inputMask=mask_coarse,
-                gaussFiltSize=5,
-            )
-            wc[0, 2] *= s / s_coarse
-            wc[1, 2] *= s / s_coarse
-            warp_init = wc
-        except cv2.error:
-            pass
+        tracked_direct = False
+        if not use_sequential:
+            # Coarse pass initializes translation for large vertical/horizontal head motion
+            warp_init = warp.copy()
+            try:
+                wc = warp.copy()
+                wc[0, 2] *= s_coarse / s
+                wc[1, 2] *= s_coarse / s
+                _, wc = cv2.findTransformECC(
+                    g0_coarse,
+                    gi_coarse,
+                    wc,
+                    cv2.MOTION_EUCLIDEAN,
+                    criteria_coarse,
+                    inputMask=mask_coarse,
+                    gaussFiltSize=5,
+                )
+                wc[0, 2] *= s / s_coarse
+                wc[1, 2] *= s / s_coarse
+                warp_init = wc
+            except cv2.error:
+                pass
 
-        try:
-            _, warp_new = cv2.findTransformECC(
-                g0_small,
-                gi_small,
-                warp_init,
-                cv2.MOTION_EUCLIDEAN,
-                criteria,
-                inputMask=mask,
-                gaussFiltSize=5,
-            )
-            # Sanity clamp against wild divergence while allowing expressive jumps
-            tx = float(warp_new[0, 2]) / s
-            ty = float(warp_new[1, 2]) / s
-            ang = float(np.degrees(np.arctan2(warp_new[1, 0], warp_new[0, 0])))
-            if abs(tx) <= 110.0 and abs(ty) <= 150.0 and abs(ang) <= 22.0:
-                warp = warp_new
-        except cv2.error:
-            pass
+            try:
+                cc, warp_new = cv2.findTransformECC(
+                    g0_small,
+                    gi_small,
+                    warp_init,
+                    cv2.MOTION_EUCLIDEAN,
+                    criteria,
+                    inputMask=mask,
+                    gaussFiltSize=5,
+                )
+                tx = float(warp_new[0, 2]) / s
+                ty = float(warp_new[1, 2]) / s
+                ang = float(np.degrees(np.arctan2(warp_new[1, 0], warp_new[0, 0])))
+                if cc >= 0.82 and abs(tx) <= 110.0 and abs(ty) <= 150.0 and abs(ang) <= 25.0:
+                    warp = warp_new
+                    tracked_direct = True
+                elif cc < 0.82:
+                    use_sequential = True
+            except cv2.error:
+                use_sequential = True
+
+        if not tracked_direct:
+            # Fallback for large expression changes (e.g. closed eyes -> open eyes + head tilt):
+            # track frame-to-frame Euclidean delta using the warped face-only mask.
+            try:
+                cur_mask = cv2.warpAffine(
+                    mask,
+                    warp,
+                    (sw, sh),
+                    flags=cv2.INTER_NEAREST,
+                    borderMode=cv2.BORDER_CONSTANT,
+                    borderValue=0,
+                )
+                _, delta = cv2.findTransformECC(
+                    prev_small,
+                    gi_small,
+                    np.eye(2, 3, dtype=np.float32),
+                    cv2.MOTION_EUCLIDEAN,
+                    criteria,
+                    inputMask=cur_mask if int(np.count_nonzero(cur_mask)) > 64 else None,
+                    gaussFiltSize=5,
+                )
+                d_tx = float(delta[0, 2]) / s
+                d_ty = float(delta[1, 2]) / s
+                d_ang = float(np.degrees(np.arctan2(delta[1, 0], delta[0, 0])))
+                if abs(d_tx) <= 25.0 and abs(d_ty) <= 25.0 and abs(d_ang) <= 8.0:
+                    cand = _compose_affine(delta, warp)
+                    tx = float(cand[0, 2]) / s
+                    ty = float(cand[1, 2]) / s
+                    ang = float(np.degrees(np.arctan2(cand[1, 0], cand[0, 0])))
+                    if abs(tx) <= 120.0 and abs(ty) <= 150.0 and abs(ang) <= 28.0:
+                        warp = cand
+            except cv2.error:
+                pass
+
+        prev_small = gi_small
 
         # findTransformECC(template=g0, input=gi) optimizes gi(warp @ p0) == g0(p0),
         # so `warp` directly maps Frame-0 mouth center (g0) -> current Frame-i (gi)!

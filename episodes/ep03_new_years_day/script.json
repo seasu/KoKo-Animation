@@ -16,8 +16,9 @@
     {
       "shot_id": 1,
       "subtitle_tc": "你知道嗎？「元旦」以前其實是指大年初一喔！",
+      "video_prompt": "2D hand-drawn warm anime girl with calico cat ears and burgundy plaid scarf sitting at a cozy wooden table, gentle breathing, soft warm happy expression, subtle ear twitch, minimal head movement, head stays level and steady, mouth stays gently closed, warm soft cabin glow, steady camera",
       "pan_9x16": "center",
-      "kuchipaku_mouth_box": [546, 355, 72, 62],
+      "kuchipaku_mouth_box": [548, 386, 66, 36],
       "kuchipaku_base_tilt_deg": 0.0,
       "duration_sec": 5.5
     },
