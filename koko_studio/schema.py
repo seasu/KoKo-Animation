@@ -56,6 +56,7 @@ class ShotSpec:
     keyframe_prompt: str = ""
     video_prompt: str = ""
     use_face_lock: bool = False
+    use_char_ref: bool = False
     face_edit_prompt: str = ""
     native_s2v: bool = False
     end_card: bool = False
@@ -160,6 +161,7 @@ class EpisodeScript:
                 keyframe_prompt=s.get("keyframe_prompt", ""),
                 video_prompt=s.get("video_prompt", ""),
                 use_face_lock=bool(s.get("use_face_lock", False)),
+                use_char_ref=bool(s.get("use_char_ref", False)),
                 face_edit_prompt=s.get("face_edit_prompt", ""),
                 native_s2v=bool(s.get("native_s2v", False)),
                 end_card=bool(s.get("end_card", False)),

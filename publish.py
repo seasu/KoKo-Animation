@@ -51,11 +51,12 @@ def run_dry_run(ep_dir: Path, platforms_arg: str = "") -> None:
     log = PublishLog(ep_dir / "publish_log.json")
     targets = _parse_platforms(platforms_arg, cfg)
 
-    print(f"=== DRY RUN | episode={cfg.episode_id} | mode={cfg.mode} | publish_at={cfg.publish_at} ===")
+    print(f"=== DRY RUN | episode={cfg.episode_id} | mode={cfg.mode} ===")
     for name in targets:
         spec = cfg.get_platform(name)
+        pub_at = cfg.get_publish_at(name)
         status = "SKIP (already published)" if log.is_published(name) else "READY"
-        print(f"\n[{name}] status={status} | privacy={spec.privacy}")
+        print(f"\n[{name}] status={status} | publish_at={pub_at} | privacy={spec.privacy}")
         print(f"  Title: {spec.title}")
         if name == "x":
             main_t, reply_t = build_x_post_and_reply(spec, youtube_url="<youtube_16x9_url>")
@@ -73,7 +74,6 @@ def execute_publish(
     force: bool = False,
 ) -> dict[str, Any]:
     """Execute actual platform uploads (runs inside Modal container with secrets)."""
-    from koko_studio.publisher.bluesky import publish_bluesky_video
     from koko_studio.publisher.meta import publish_facebook_reel, publish_threads_video
     from koko_studio.publisher.x_twitter import publish_x_video
     from koko_studio.publisher.youtube import upload_youtube_video
@@ -92,6 +92,7 @@ def execute_publish(
                 p,
                 cfg.get_platform(p).__class__(
                     enabled=bool(raw.get("enabled", False)),
+                    publish_at=raw.get("publish_at", ""),
                     title=raw.get("title", ""),
                     caption=raw.get("caption", ""),
                     hashtags=list(raw.get("hashtags", [])),
@@ -112,6 +113,7 @@ def execute_publish(
             continue
 
         spec = cfg.get_platform(name)
+        pub_at = cfg.get_publish_at(name)
         video_used = ""
         text_snapshot = spec.formatted_text()
         if name == "youtube_16x9":
@@ -120,12 +122,12 @@ def execute_publish(
             res = upload_youtube_video(
                 mp4_16x9,
                 spec,
-                publish_at_iso=cfg.publish_at,
+                publish_at_iso=pub_at,
                 playlist_id=os.environ.get(pl_env, ""),
             )
         elif name == "youtube_shorts":
             video_used = mp4_9x16.name
-            res = upload_youtube_video(mp4_9x16, spec, publish_at_iso=cfg.publish_at)
+            res = upload_youtube_video(mp4_9x16, spec, publish_at_iso=pub_at)
         elif name == "facebook":
             video_used = mp4_9x16.name
             if not public_base:
@@ -133,7 +135,7 @@ def execute_publish(
             res = publish_facebook_reel(
                 f"{public_base}/{cfg.episode_id}/{mp4_9x16.name}",
                 spec,
-                publish_at_iso=cfg.publish_at,
+                publish_at_iso=pub_at,
             )
         elif name == "threads":
             video_used = mp4_9x16.name
@@ -147,10 +149,6 @@ def execute_publish(
             main_t, reply_t = build_x_post_and_reply(spec, youtube_url=yt_url)
             text_snapshot = f"{main_t}\n---\n[Reply] {reply_t}" if reply_t else main_t
             res = publish_x_video(vid, spec, youtube_url=yt_url)
-        elif name == "bluesky":
-            vid = mp4_9x16 if mp4_9x16.exists() else mp4_16x9
-            video_used = vid.name
-            res = publish_bluesky_video(vid, spec)
         else:
             continue
 
@@ -159,7 +157,7 @@ def execute_publish(
             "post_id": res["post_id"],
             "url": res["url"],
             "published_at": datetime.now().isoformat(),
-            "scheduled_for": cfg.publish_at,
+            "scheduled_for": pub_at,
             "video_file": video_used,
             "title": spec.title,
             "text_snapshot": text_snapshot,

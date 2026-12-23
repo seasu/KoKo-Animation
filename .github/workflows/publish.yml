@@ -24,8 +24,8 @@ on:
         type: boolean
 
   schedule:
-    # Daily at 18:00 Asia/Taipei (10:00 UTC) — checks due episodes automatically
-    - cron: "0 10 * * *"
+    # Hourly scan (unlimited free on Public Repo) — publishes each platform at its own optimal slot
+    - cron: "0 * * * *"
 
 permissions:
   contents: write
@@ -79,15 +79,18 @@ jobs:
           for pub_file in sorted(Path("episodes").glob("*/publish.json")):
               ep_dir = pub_file.parent
               cfg = json.loads(pub_file.read_text(encoding="utf-8"))
-              pub_at = datetime.fromisoformat(cfg["publish_at"].replace("Z", "+00:00"))
-              if pub_at > now:
-                  continue
+              default_at = cfg["publish_at"]
               log_file = ep_dir / "publish_log.json"
               log = json.loads(log_file.read_text(encoding="utf-8")) if log_file.exists() else {}
-              pending = [
-                  p for p in ("youtube_16x9", "youtube_shorts", "facebook", "threads", "x", "bluesky")
-                  if cfg.get(p, {}).get("enabled") and log.get(p, {}).get("status") != "published"
-              ]
+              pending = []
+              for p in ("youtube_16x9", "youtube_shorts", "facebook", "threads", "x"):
+                  pcfg = cfg.get(p, {})
+                  if not pcfg.get("enabled") or log.get(p, {}).get("status") == "published":
+                      continue
+                  slot_str = pcfg.get("publish_at") or default_at
+                  slot_dt = datetime.fromisoformat(slot_str.replace("Z", "+00:00"))
+                  if slot_dt <= now:
+                      pending.append(p)
               if not pending:
                   continue
               print(f"[SCHEDULE] Publishing {ep_dir} -> {pending}")

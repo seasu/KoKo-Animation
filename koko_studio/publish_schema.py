@@ -1,4 +1,4 @@
-"""Typed schema for publish.json and idempotent publish_log.json."""
+"""Typed schema for publish.json (per-platform optimal times) and idempotent publish_log.json."""
 
 from __future__ import annotations
 
@@ -16,13 +16,22 @@ ALL_PLATFORMS = (
     "facebook",
     "threads",
     "x",
-    "bluesky",
 )
+
+# Optimal Asia/Taipei (UTC+8) posting times per platform
+OPTIMAL_TIME_SLOTS_TW: dict[str, str] = {
+    "youtube_16x9": "18:00:00+08:00",   # After-work commute & dinner peak (TW)
+    "facebook": "19:30:00+08:00",       # Post-dinner Reels peak (TW, cross-posts to IG)
+    "youtube_shorts": "20:00:00+08:00", # 2h staggered after 16:9 to avoid notification clash
+    "x": "20:00:00+08:00",              # JST 21:00 prime time in Japan + auto-reply YT link
+    "threads": "21:00:00+08:00",        # Evening high-engagement discussion window (TW)
+}
 
 
 @dataclass
 class PlatformPostSpec:
     enabled: bool = True
+    publish_at: str = ""  # Optional per-platform ISO-8601 override
     title: str = ""
     caption: str = ""
     hashtags: list[str] = field(default_factory=list)
@@ -37,7 +46,7 @@ class PlatformPostSpec:
 @dataclass
 class PublishConfig:
     episode_id: str
-    publish_at: str  # ISO-8601 e.g. "2027-01-23T18:00:00+08:00"
+    publish_at: str  # Default ISO-8601 date/time fallback
     mode: str = "anime"
     lang: str = "ja-JP"
     youtube_16x9: PlatformPostSpec = field(default_factory=PlatformPostSpec)
@@ -45,21 +54,27 @@ class PublishConfig:
     facebook: PlatformPostSpec = field(default_factory=PlatformPostSpec)
     threads: PlatformPostSpec = field(default_factory=PlatformPostSpec)
     x: PlatformPostSpec = field(default_factory=PlatformPostSpec)
-    bluesky: PlatformPostSpec = field(default_factory=PlatformPostSpec)
 
     def get_platform(self, name: str) -> PlatformPostSpec:
         if name not in ALL_PLATFORMS:
             raise ValueError(f"Unknown platform: {name}. Choose from {ALL_PLATFORMS}")
         return getattr(self, name)
 
+    def get_publish_at(self, name: str) -> str:
+        spec = self.get_platform(name)
+        return spec.publish_at or self.publish_at
+
     @classmethod
-    def from_script(cls, script: EpisodeScript, default_hour: str = "18:00:00+08:00") -> "PublishConfig":
-        """Auto-generate a sensible dual-track publish.json draft from EpisodeScript."""
+    def from_script(cls, script: EpisodeScript) -> "PublishConfig":
+        """Auto-generate a dual-track publish.json with per-platform optimal posting times."""
         if script.publish_date and len(script.publish_date) == 8:
             d = script.publish_date
-            pub_iso = f"{d[0:4]}-{d[4:6]}-{d[6:8]}T{default_hour}"
+            date_prefix = f"{d[0:4]}-{d[4:6]}-{d[6:8]}"
         else:
-            pub_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT10:00:00Z")
+            date_prefix = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+        def _slot(plat: str) -> str:
+            return f"{date_prefix}T{OPTIMAL_TIME_SLOTS_TW[plat]}"
 
         summary = " ".join(s.subtitle_tc for s in script.shots[:2]).strip()
         is_anime = script.mode == "anime"
@@ -73,11 +88,12 @@ class PublishConfig:
 
         return cls(
             episode_id=script.episode_id,
-            publish_at=pub_iso,
+            publish_at=_slot("youtube_16x9"),
             mode=script.mode,
             lang=script.lang,
             youtube_16x9=PlatformPostSpec(
                 enabled=True,
+                publish_at=_slot("youtube_16x9"),
                 title=f"{script.title_tc}｜可可的台灣日常（{'動漫日配' if is_anime else '實拍台配'}）",
                 caption=f"{summary}\n\n喜歡這集的話記得訂閱＋按讚，留言告訴可可你想看哪個台灣節氣或美食！",
                 hashtags=base_tags,
@@ -85,6 +101,7 @@ class PublishConfig:
             ),
             youtube_shorts=PlatformPostSpec(
                 enabled=True,
+                publish_at=_slot("youtube_shorts"),
                 title=f"{script.title_tc} #Shorts",
                 caption=summary,
                 hashtags=base_tags + ["Shorts"],
@@ -92,6 +109,7 @@ class PublishConfig:
             ),
             facebook=PlatformPostSpec(
                 enabled=True,
+                publish_at=_slot("facebook"),
                 title=script.title_tc,
                 caption=f"{script.title_tc}\n{summary}\n你也有聽過這個習俗嗎？留言跟我分享！",
                 hashtags=base_tags,
@@ -99,6 +117,7 @@ class PublishConfig:
             ),
             threads=PlatformPostSpec(
                 enabled=True,
+                publish_at=_slot("threads"),
                 title=script.title_tc,
                 caption=f"{script.title_tc} 🐱\n{summary}\n大家覺得呢？",
                 hashtags=base_tags[:3],
@@ -106,6 +125,7 @@ class PublishConfig:
             ),
             x=PlatformPostSpec(
                 enabled=is_anime,
+                publish_at=_slot("x"),
                 title=script.title_tc,
                 caption=(
                     f"{script.title_tc} 🐱✨\n{summary}"
@@ -113,13 +133,6 @@ class PublishConfig:
                     else f"{script.title_tc} 🐱✨\n台湾の冬の豆知識をココがお届け！"
                 ),
                 hashtags=jp_tags if is_anime else base_tags[:3],
-                privacy="public",
-            ),
-            bluesky=PlatformPostSpec(
-                enabled=is_anime,
-                title=script.title_tc,
-                caption=f"{script.title_tc} 🐱✨\n{summary}",
-                hashtags=jp_tags[:4] if is_anime else base_tags[:3],
                 privacy="public",
             ),
         )
@@ -142,6 +155,7 @@ class PublishConfig:
             raw = data.get(p, {})
             kwargs[p] = PlatformPostSpec(
                 enabled=bool(raw.get("enabled", False)),
+                publish_at=raw.get("publish_at", ""),
                 title=raw.get("title", ""),
                 caption=raw.get("caption", ""),
                 hashtags=list(raw.get("hashtags", [])),
@@ -203,8 +217,8 @@ def render_publish_history_markdown(episodes_root: str | Path) -> str:
         "",
         "> 本檔由 `publish.py` 自動生成，記錄每集於各平台的公開連結與發佈快照。",
         "",
-        "| 集數 ID | 路線 | YouTube 16:9 | YT Shorts | Facebook | Threads | X.com | Bluesky |",
-        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        "| 集數 ID | 路線 | YouTube 16:9 | YT Shorts | Facebook | Threads | X.com |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     if root.exists():
         for ep_dir in sorted(p for p in root.iterdir() if p.is_dir()):
@@ -228,10 +242,10 @@ def render_publish_history_markdown(episodes_root: str | Path) -> str:
 
             rows.append(
                 f"| `{ep_dir.name}` | `{mode}` | {_cell('youtube_16x9')} | {_cell('youtube_shorts')} | "
-                f"{_cell('facebook')} | {_cell('threads')} | {_cell('x')} | {_cell('bluesky')} |"
+                f"{_cell('facebook')} | {_cell('threads')} | {_cell('x')} |"
             )
 
     if len(rows) == 6:
-        rows.append("| *尚無自動發佈紀錄* | — | — | — | — | — | — | — |")
+        rows.append("| *尚無自動發佈紀錄* | — | — | — | — | — | — |")
 
     return "\n".join(rows) + "\n"

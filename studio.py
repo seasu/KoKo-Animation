@@ -24,6 +24,7 @@ from koko_studio.audio_utils import (
 )
 from koko_studio.config import (
     APP_NAME,
+    CHAR_REF_PATH,
     COVER_DURATION_SEC,
     COVER_TRANSITION_SEC,
     EPISODES_DIR,
@@ -120,17 +121,23 @@ def generate_facelock_keyframe(
     hero_ref_shot: int,
     edit_prompt: str,
     seed: int,
+    use_char_ref: bool = False,
 ) -> str:
-    """Lock hero face & cat ears across shots using Qwen/Qwen-Image-Edit."""
+    """Lock hero face & cat ears across shots using Qwen/Qwen-Image-Edit.
+
+    When `use_char_ref=True`, anchors directly to `/vol/voices/koko_char_ref.jpg`
+    (canonical 2D anime KoKo reference) instead of the episode's own hero_ref_shot.
+    """
     import torch
     from diffusers import QwenImageEditPipeline  # type: ignore
     from PIL import Image
 
     vol.reload()
     kf_dir = EPISODES_DIR / episode_id / "keyframes"
-    ref_path = kf_dir / f"shot{hero_ref_shot}.jpg"
+    kf_dir.mkdir(parents=True, exist_ok=True)
+    ref_path = CHAR_REF_PATH if use_char_ref else (kf_dir / f"shot{hero_ref_shot}.jpg")
     if not ref_path.exists():
-        raise FileNotFoundError(f"Hero reference keyframe missing: {ref_path}")
+        raise FileNotFoundError(f"Reference keyframe missing: {ref_path}")
 
     ref_img = Image.open(ref_path).convert("RGB")
     pipe = QwenImageEditPipeline.from_pretrained(MODEL_QWEN_IMAGE_EDIT, torch_dtype=torch.bfloat16)
@@ -791,8 +798,14 @@ def main(
 
     # --- Stage 2: Keyframes (Gate 1) ---
     if stage in ("all", "keyframes"):
-        base_shots = [s for s in selected_shots if not s.use_face_lock or s.shot_id == script.hero_ref_shot]
-        edit_shots = [s for s in selected_shots if s.use_face_lock and s.shot_id != script.hero_ref_shot]
+        base_shots = [
+            s for s in selected_shots
+            if not s.use_char_ref and (not s.use_face_lock or s.shot_id == script.hero_ref_shot)
+        ]
+        edit_shots = [
+            s for s in selected_shots
+            if s.use_char_ref or (s.use_face_lock and s.shot_id != script.hero_ref_shot)
+        ]
 
         if base_shots:
             handles = [
@@ -812,6 +825,7 @@ def main(
                     script.hero_ref_shot,
                     s.face_edit_prompt or s.keyframe_prompt,
                     s.seed + seed_offset,
+                    s.use_char_ref,
                 )
                 for s in edit_shots
             ]

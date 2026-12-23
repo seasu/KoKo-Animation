@@ -6,21 +6,20 @@
 
 ## 1. 支援平台與分期規劃
 
-| 階段 | 平台 | 上傳素材 | 官方免費 API | 排程 / 導流機制 |
-| :--- | :--- | :---: | :--- | :--- |
-| **Phase 1** | **YouTube（正片）** | `16x9` MP4 + `cover_16x9.png` | YouTube Data API v3 | 原生 `publishAt` 排程＋依路線自動歸入播放清單 |
-| **Phase 1** | **YouTube Shorts** | `9x16` MP4 | YouTube Data API v3 | 原生 `publishAt` 排程＋自動帶 `#Shorts` |
-| **Phase 1** | **Facebook 粉專 Reels** | `9x16` MP4 | Meta Graph API | 支援排程；實測既有的 FB→IG 自動連動（若 API 不觸發可同組 Token 補接 IG） |
-| **Phase 1** | **Threads** | `9x16` MP4 | Meta Threads API | 透過公開暫存 URL 拉檔，短提問互動文案 |
-| **Phase 2** | **X.com (Twitter)** | `16x9` 或 `9x16` MP4 | X Free Tier API（500則/月） | 主文僅發原生影片（防限流），自動在**第一則留言（Reply）**補上 YouTube 連結 |
-| **Phase 2** | **Bluesky** | `9x16` 或 `16x9` MP4 | AT Protocol（免審核） | 直接上傳 60s 內 MP4 原生影片 |
+| 階段 | 平台 | 上傳素材 | 最佳發佈時段（台灣 UTC+8） | 排程 / 導流機制 |
+| :--- | :--- | :---: | :---: | :--- |
+| **Phase 1** | **YouTube（正片）** | `16x9` MP4 + `cover_16x9.png` | **18:00** | 原生 `publishAt` 排程＋依路線自動歸入播放清單 |
+| **Phase 1** | **Facebook 粉專 Reels** | `9x16` MP4 | **19:30** | 支援排程；實測既有的 FB→IG 自動連動 |
+| **Phase 1** | **YouTube Shorts** | `9x16` MP4 | **20:00** | 錯開正片 2 小時＋自動帶 `#Shorts` |
+| **Phase 1** | **Threads** | `9x16` MP4 | **21:00** | 晚間高互動時段，透過公開暫存 URL 拉檔 |
+| **Phase 2** | **X.com (Twitter)** | `16x9` 或 `9x16` MP4 | **20:00**（日本 21:00） | 主文僅發原生影片（防限流），自動在**第一則留言（Reply）**補上 YouTube 連結 |
 
 ---
 
 ## 2. 雙路線發佈分流策略
 
 - **2D 動漫日配線（`mode: "anime"`, `lang: "ja-JP"`）**：
-  - 主打 YouTube（正片＋Shorts）、X.com（日文＋繁中雙語標籤攻日本動漫圈）、Bluesky、Facebook / Threads。
+  - 主打 YouTube（正片＋Shorts）、X.com（日文＋繁中雙語標籤攻日本動漫圈）、Facebook / Threads。
 - **實拍台配線（`mode: "liveaction"`, `lang: "zh-TW"`）**：
   - 主打 YouTube（正片＋Shorts）、Facebook Reels（連動 IG）、Threads（台灣在地互動提問）。
 
@@ -45,8 +44,6 @@ modal secret create koko-social-secrets \
   X_API_SECRET="..." \
   X_ACCESS_TOKEN="..." \
   X_ACCESS_SECRET="..." \
-  BLUESKY_HANDLE="yourname.bsky.social" \
-  BLUESKY_APP_PASSWORD="..." \
   PUBLIC_MEDIA_BASE_URL="https://pub-xxxx.r2.dev"
 ```
 
@@ -70,8 +67,8 @@ python3 publish.py --episode episodes/ep07_template --dry-run
 # 3. 透過 Modal 雲端安全讀取 Secret 執行發佈（Phase 1）
 modal run publish.py --episode episodes/ep07_template --platforms youtube_16x9,youtube_shorts,facebook,threads
 
-# 4. 加上 Phase 2（X.com + Bluesky）
-modal run publish.py --episode episodes/ep07_template --platforms x,bluesky
+# 4. 加上 Phase 2（X.com）
+modal run publish.py --episode episodes/ep07_template --platforms x
 ```
 
 ---
@@ -79,7 +76,7 @@ modal run publish.py --episode episodes/ep07_template --platforms x,bluesky
 ## 5. GitHub Actions 自動發佈與回寫（`.github/workflows/publish.yml`）
 
 - **手動一鍵發佈（`workflow_dispatch`）**：在 GitHub Actions 網頁或手機 App 輸入 `episode`、`platforms`（預設 `dry_run: true` 防誤觸），跑完自動將 `publish_log.json` 與 `PUBLISH_HISTORY.md` commit 回 `main`。
-- **每日定時掃描（`schedule` Cron）**：每天台灣時間 `18:00`（`0 10 * * *` UTC）自動掃描 `episodes/*/publish.json`，到期且未發佈的平台自動送出。
+- **每小時自動巡檢（`schedule` Cron `0 * * * *`）**：Public Repo 免費不限分鐘數，每小時檢查各平台獨立的 `publish_at`，到期即自動發佈並回寫 `publish_log.json` 與 `PUBLISH_HISTORY.md`。
 - **GitHub Repo Secrets 只需設定 2 個 Modal 金鑰**（`MODAL_TOKEN_ID`、`MODAL_TOKEN_SECRET`），所有社群 Token 集中放在 Modal Secret `koko-social-secrets` 即可，免重複維護。
 
 ---

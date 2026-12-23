@@ -3,6 +3,15 @@
 All notable changes to **KoKo Studio Pipeline** (`studio.py` & `koko_studio/`) are documented here.
 Routine episode scripts and backlog status updates are tracked in `BACKLOG.md` and `SESSION_STATE.md`.
 
+## [5.3.0] - 2026-12-23
+
+### Added
+- Per-platform optimal Asia/Taipei posting times in `publish.json` (`youtube_16x9` 18:00, `facebook` 19:30, `youtube_shorts` 20:00, `x` 20:00 / JST 21:00, `threads` 21:00) and hourly GitHub Actions schedule (`0 * * * *`, unlimited free on Public Repo).
+- `use_char_ref` flag on `ShotSpec` so `anime` mode Shot 1 can directly anchor `Qwen-Image-Edit` to `/vol/voices/koko_char_ref.jpg`.
+
+### Removed
+- Removed unused Bluesky publisher integration to keep focus on YouTube, Facebook (→IG), Threads, and X.com.
+
 ## [5.2.0] - 2026-12-23
 
 ### Added

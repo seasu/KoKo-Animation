@@ -12,11 +12,15 @@ def test_publish_config_dual_track_generation(tmp_path: Path):
     anime_dir = Path(__file__).resolve().parents[1] / "episodes" / "ep08_anime_template"
     anime_script = EpisodeScript.load(anime_dir)
     cfg = PublishConfig.from_script(anime_script)
-    assert cfg.publish_at.startswith("2027-02-01T")
+    assert cfg.publish_at == "2027-02-01T18:00:00+08:00"
+    assert cfg.get_publish_at("youtube_16x9") == "2027-02-01T18:00:00+08:00"
+    assert cfg.get_publish_at("facebook") == "2027-02-01T19:30:00+08:00"
+    assert cfg.get_publish_at("youtube_shorts") == "2027-02-01T20:00:00+08:00"
+    assert cfg.get_publish_at("x") == "2027-02-01T20:00:00+08:00"
+    assert cfg.get_publish_at("threads") == "2027-02-01T21:00:00+08:00"
     assert cfg.youtube_16x9.enabled is True
     assert cfg.youtube_shorts.enabled is True
     assert cfg.x.enabled is True
-    assert cfg.bluesky.enabled is True
     assert "#Shorts" in cfg.youtube_shorts.title
 
     out = tmp_path / "publish.json"
