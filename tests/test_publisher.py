@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from koko_studio.publish_schema import PublishConfig, PublishLog
+from koko_studio.publish_schema import PublishConfig, PublishLog, render_publish_history_markdown
 from koko_studio.publisher.x_twitter import build_x_post_and_reply
 from koko_studio.publisher.youtube import build_youtube_metadata
 from koko_studio.schema import EpisodeScript
@@ -53,3 +53,22 @@ def test_x_post_strips_external_url_and_puts_in_reply():
     main_text, reply_text = build_x_post_and_reply(cfg.x, youtube_url="https://www.youtube.com/watch?v=vid123")
     assert "http" not in main_text
     assert "https://www.youtube.com/watch?v=vid123" in reply_text
+
+
+def test_publish_log_snapshot_and_history_markdown(tmp_path: Path):
+    ep_dir = tmp_path / "ep06_weya_anime"
+    ep_dir.mkdir()
+    log = PublishLog(ep_dir / "publish_log.json")
+    log.mark_published(
+        "youtube_16x9",
+        "yt_abc",
+        "https://www.youtube.com/watch?v=yt_abc",
+        title="尾牙動漫版",
+        text_snapshot="完整文案 #KoKo",
+        video_file="ep06_weya_anime_16x9_20270123.mp4",
+        scheduled_for="2027-01-23T18:00:00+08:00",
+    )
+    assert log.records["youtube_16x9"]["text_snapshot"] == "完整文案 #KoKo"
+    md = render_publish_history_markdown(tmp_path)
+    assert "`ep06_weya_anime`" in md
+    assert "[已發佈](https://www.youtube.com/watch?v=yt_abc)" in md

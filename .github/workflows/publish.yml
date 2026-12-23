@@ -1,0 +1,109 @@
+name: Publish Episode to Social Media
+
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: "Episode folder path (e.g. episodes/ep06_weya_anime)"
+        required: true
+        type: string
+      platforms:
+        description: "Comma-separated platforms (leave empty for all enabled in publish.json)"
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Preview copy only without calling social APIs"
+        required: false
+        default: true
+        type: boolean
+      force:
+        description: "Re-publish even if already recorded in publish_log.json"
+        required: false
+        default: false
+        type: boolean
+
+  schedule:
+    # Daily at 18:00 Asia/Taipei (10:00 UTC) — checks due episodes automatically
+    - cron: "0 10 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Modal CLI
+        run: pip install --upgrade modal
+
+      - name: Manual dispatch publish
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: |
+          ARGS="--episode ${{ inputs.episode }}"
+          if [ -n "${{ inputs.platforms }}" ]; then
+            ARGS="$ARGS --platforms ${{ inputs.platforms }}"
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            PYTHONPATH=. python3 publish.py $ARGS --dry-run
+          else
+            if [ "${{ inputs.force }}" = "true" ]; then
+              ARGS="$ARGS --force"
+            fi
+            modal run publish.py $ARGS
+          fi
+
+      - name: Scheduled scan for due episodes
+        if: github.event_name == 'schedule'
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          now = datetime.now(timezone.utc)
+          for pub_file in sorted(Path("episodes").glob("*/publish.json")):
+              ep_dir = pub_file.parent
+              cfg = json.loads(pub_file.read_text(encoding="utf-8"))
+              pub_at = datetime.fromisoformat(cfg["publish_at"].replace("Z", "+00:00"))
+              if pub_at > now:
+                  continue
+              log_file = ep_dir / "publish_log.json"
+              log = json.loads(log_file.read_text(encoding="utf-8")) if log_file.exists() else {}
+              pending = [
+                  p for p in ("youtube_16x9", "youtube_shorts", "facebook", "threads", "x", "bluesky")
+                  if cfg.get(p, {}).get("enabled") and log.get(p, {}).get("status") != "published"
+              ]
+              if not pending:
+                  continue
+              print(f"[SCHEDULE] Publishing {ep_dir} -> {pending}")
+              subprocess.run(
+                  ["modal", "run", "publish.py", "--episode", str(ep_dir), "--platforms", ",".join(pending)],
+                  check=True,
+              )
+          PY
+
+      - name: Commit updated publish logs and PUBLISH_HISTORY.md
+        if: github.event_name == 'schedule' || inputs.dry_run == false
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add episodes/*/publish_log.json PUBLISH_HISTORY.md || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(publish): record social publish logs and update PUBLISH_HISTORY.md"
+            git push origin main
+          fi

@@ -108,14 +108,15 @@ def run_checks() -> bool:
             "tp.test_publish_config_dual_track_generation(pathlib.Path(tempfile.mkdtemp())); "
             "tp.test_publish_log_idempotency(pathlib.Path(tempfile.mkdtemp())); "
             "tp.test_youtube_metadata_schedule_forces_private(); "
-            "tp.test_x_post_strips_external_url_and_puts_in_reply()"
+            "tp.test_x_post_strips_external_url_and_puts_in_reply(); "
+            "tp.test_publish_log_snapshot_and_history_markdown(pathlib.Path(tempfile.mkdtemp()))"
         )
         p2 = subprocess.run([sys.executable, "-c", inline], cwd=str(ROOT), env={**subprocess.os.environ, "PYTHONPATH": str(ROOT)}, capture_output=True, text=True)
         if p2.returncode != 0:
             print(f"[FAIL] Unit tests failed:\n{p2.stderr}")
             ok = False
         else:
-            print("[OK] All 18 unit tests passed (built-in runner)")
+            print("[OK] All 19 unit tests passed (built-in runner)")
     else:
         print(f"[FAIL] pytest failed:\n{test_proc.stdout}\n{test_proc.stderr}")
         ok = False

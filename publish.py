@@ -19,7 +19,12 @@ from pathlib import Path
 from typing import Any
 
 from koko_studio.config import EPISODES_DIR, VOL_MOUNT, VOLUME_NAME
-from koko_studio.publish_schema import ALL_PLATFORMS, PublishConfig, PublishLog
+from koko_studio.publish_schema import (
+    ALL_PLATFORMS,
+    PublishConfig,
+    PublishLog,
+    render_publish_history_markdown,
+)
 from koko_studio.publisher.x_twitter import build_x_post_and_reply
 from koko_studio.schema import EpisodeScript
 
@@ -107,7 +112,10 @@ def execute_publish(
             continue
 
         spec = cfg.get_platform(name)
+        video_used = ""
+        text_snapshot = spec.formatted_text()
         if name == "youtube_16x9":
+            video_used = mp4_16x9.name
             pl_env = "YOUTUBE_PLAYLIST_ANIME" if cfg.mode == "anime" else "YOUTUBE_PLAYLIST_LIVEACTION"
             res = upload_youtube_video(
                 mp4_16x9,
@@ -116,8 +124,10 @@ def execute_publish(
                 playlist_id=os.environ.get(pl_env, ""),
             )
         elif name == "youtube_shorts":
+            video_used = mp4_9x16.name
             res = upload_youtube_video(mp4_9x16, spec, publish_at_iso=cfg.publish_at)
         elif name == "facebook":
+            video_used = mp4_9x16.name
             if not public_base:
                 raise RuntimeError("PUBLIC_MEDIA_BASE_URL is required for Facebook Graph API URL upload.")
             res = publish_facebook_reel(
@@ -126,15 +136,20 @@ def execute_publish(
                 publish_at_iso=cfg.publish_at,
             )
         elif name == "threads":
+            video_used = mp4_9x16.name
             if not public_base:
                 raise RuntimeError("PUBLIC_MEDIA_BASE_URL is required for Threads API URL upload.")
             res = publish_threads_video(f"{public_base}/{cfg.episode_id}/{mp4_9x16.name}", spec)
         elif name == "x":
             yt_url = results.get("youtube_16x9", {}).get("url", "")
             vid = mp4_16x9 if mp4_16x9.exists() else mp4_9x16
+            video_used = vid.name
+            main_t, reply_t = build_x_post_and_reply(spec, youtube_url=yt_url)
+            text_snapshot = f"{main_t}\n---\n[Reply] {reply_t}" if reply_t else main_t
             res = publish_x_video(vid, spec, youtube_url=yt_url)
         elif name == "bluesky":
             vid = mp4_9x16 if mp4_9x16.exists() else mp4_16x9
+            video_used = vid.name
             res = publish_bluesky_video(vid, spec)
         else:
             continue
@@ -144,6 +159,11 @@ def execute_publish(
             "post_id": res["post_id"],
             "url": res["url"],
             "published_at": datetime.now().isoformat(),
+            "scheduled_for": cfg.publish_at,
+            "video_file": video_used,
+            "title": spec.title,
+            "text_snapshot": text_snapshot,
+            "reply_id": res.get("reply_id", ""),
         }
         print(f"[PUBLISHED] {name} -> {res['url']}")
 
@@ -219,7 +239,11 @@ try:
         (ep_dir / "publish_log.json").write_text(
             json.dumps(updated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
-        print(f"[DONE] Updated {ep_dir / 'publish_log.json'}")
+        repo_root = Path(__file__).resolve().parent
+        (repo_root / "PUBLISH_HISTORY.md").write_text(
+            render_publish_history_markdown(repo_root / "episodes"), encoding="utf-8"
+        )
+        print(f"[DONE] Updated {ep_dir / 'publish_log.json'} and PUBLISH_HISTORY.md")
 except ImportError:
     pass
 

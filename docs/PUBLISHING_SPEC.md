@@ -73,3 +73,23 @@ modal run publish.py --episode episodes/ep07_template --platforms youtube_16x9,y
 # 4. 加上 Phase 2（X.com + Bluesky）
 modal run publish.py --episode episodes/ep07_template --platforms x,bluesky
 ```
+
+---
+
+## 5. GitHub Actions 自動發佈與回寫（`.github/workflows/publish.yml`）
+
+- **手動一鍵發佈（`workflow_dispatch`）**：在 GitHub Actions 網頁或手機 App 輸入 `episode`、`platforms`（預設 `dry_run: true` 防誤觸），跑完自動將 `publish_log.json` 與 `PUBLISH_HISTORY.md` commit 回 `main`。
+- **每日定時掃描（`schedule` Cron）**：每天台灣時間 `18:00`（`0 10 * * *` UTC）自動掃描 `episodes/*/publish.json`，到期且未發佈的平台自動送出。
+- **GitHub Repo Secrets 只需設定 2 個 Modal 金鑰**（`MODAL_TOKEN_ID`、`MODAL_TOKEN_SECRET`），所有社群 Token 集中放在 Modal Secret `koko-social-secrets` 即可，免重複維護。
+
+---
+
+## 6. 實體影音檔案保存策略（三層 $0 方案）
+
+單集雙版母帶（16:9 + 9:16）合計僅約 **25 MB**（一年 50 集約 **1.25 GB**）：
+
+1. **GitHub（永久免費文字層）**：只放程式碼、`script.json`、`publish.json`、`publish_log.json`、`PUBLISH_HISTORY.md`、角色參照圖；**不放任何 MP4 / WAV**。
+2. **Modal Volume `anime-studio-cache`（工作熱層）**：放模型快取、聲紋檔與進行中集數。發佈完成確認無誤後，可安全清除中間檔（`clips/`、試音檔）釋放空間。
+3. **冷備份母帶層（建議保留 `final/` 原檔，勿只靠 YouTube）**：
+   - YouTube 會二次壓縮畫質，未來剪年度合輯或重配音時仍需要無損母帶。
+   - **推薦 Cloudflare R2（每月 10 GB 免費＋免流量費）**：兼任 Meta/Threads 拉片中繼 URL 與 400 集母帶冷備份（或偶爾備份至 Google Drive 15 GB 免費空間）。

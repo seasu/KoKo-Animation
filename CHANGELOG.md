@@ -3,6 +3,13 @@
 All notable changes to **KoKo Studio Pipeline** (`studio.py` & `koko_studio/`) are documented here.
 Routine episode scripts and backlog status updates are tracked in `BACKLOG.md` and `SESSION_STATE.md`.
 
+## [5.2.0] - 2026-12-23
+
+### Added
+- GitHub Actions automated social publishing workflow (`.github/workflows/publish.yml`) supporting manual `workflow_dispatch` (with safe `dry_run` default) and daily 18:00 Taipei (`10:00 UTC`) Cron scan.
+- Full per-platform publish snapshot logging (`title`, `text_snapshot`, `video_file`, `scheduled_for`, `reply_id`) in `publish_log.json` and automatic `PUBLISH_HISTORY.md` table generation.
+- Documented 3-tier $0 physical media archival strategy in `docs/PUBLISHING_SPEC.md`.
+
 ## [5.1.0] - 2026-12-23
 
 ### Added

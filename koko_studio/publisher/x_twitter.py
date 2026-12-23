@@ -62,7 +62,9 @@ def publish_x_video(
     tweet = client_v2.create_tweet(text=main_text, media_ids=[media.media_id])
     tweet_id = str(tweet.data["id"])
 
+    reply_id = ""
     if reply_text:
-        client_v2.create_tweet(text=reply_text, in_reply_to_tweet_id=tweet_id)
+        rep = client_v2.create_tweet(text=reply_text, in_reply_to_tweet_id=tweet_id)
+        reply_id = str(rep.data["id"])
 
-    return {"post_id": tweet_id, "url": f"https://x.com/i/status/{tweet_id}"}
+    return {"post_id": tweet_id, "url": f"https://x.com/i/status/{tweet_id}", "reply_id": reply_id}

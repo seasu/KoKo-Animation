@@ -166,13 +166,72 @@ class PublishLog:
     def get_url(self, platform: str) -> str:
         return str(self.records.get(platform, {}).get("url", ""))
 
-    def mark_published(self, platform: str, post_id: str, url: str, extra: dict[str, Any] | None = None) -> None:
+    def mark_published(
+        self,
+        platform: str,
+        post_id: str,
+        url: str,
+        *,
+        title: str = "",
+        text_snapshot: str = "",
+        video_file: str = "",
+        scheduled_for: str = "",
+        reply_id: str = "",
+        extra: dict[str, Any] | None = None,
+    ) -> None:
         self.records[platform] = {
             "status": "published",
             "post_id": post_id,
             "url": url,
             "published_at": datetime.now(timezone.utc).isoformat(),
+            "scheduled_for": scheduled_for,
+            "video_file": video_file,
+            "title": title,
+            "text_snapshot": text_snapshot,
+            "reply_id": reply_id,
             **(extra or {}),
         }
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(json.dumps(self.records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def render_publish_history_markdown(episodes_root: str | Path) -> str:
+    """Scan episodes/*/publish_log.json and render a clean PUBLISH_HISTORY.md table."""
+    root = Path(episodes_root)
+    rows: list[str] = [
+        "# KoKo Studio 已發佈影音總覽表（Publish History）",
+        "",
+        "> 本檔由 `publish.py` 自動生成，記錄每集於各平台的公開連結與發佈快照。",
+        "",
+        "| 集數 ID | 路線 | YouTube 16:9 | YT Shorts | Facebook | Threads | X.com | Bluesky |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+    ]
+    if root.exists():
+        for ep_dir in sorted(p for p in root.iterdir() if p.is_dir()):
+            log_path = ep_dir / "publish_log.json"
+            if not log_path.exists():
+                continue
+            log = PublishLog(log_path)
+            if not log.records:
+                continue
+            pub_path = ep_dir / "publish.json"
+            mode = "-"
+            if pub_path.exists():
+                mode = PublishConfig.load(pub_path).mode
+
+            def _cell(plat: str) -> str:
+                rec = log.records.get(plat)
+                if not rec or rec.get("status") != "published":
+                    return "—"
+                url = rec.get("url", "")
+                return f"[已發佈]({url})" if url else "✅"
+
+            rows.append(
+                f"| `{ep_dir.name}` | `{mode}` | {_cell('youtube_16x9')} | {_cell('youtube_shorts')} | "
+                f"{_cell('facebook')} | {_cell('threads')} | {_cell('x')} | {_cell('bluesky')} |"
+            )
+
+    if len(rows) == 6:
+        rows.append("| *尚無自動發佈紀錄* | — | — | — | — | — | — | — |")
+
+    return "\n".join(rows) + "\n"
