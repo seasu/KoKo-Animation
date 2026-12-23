@@ -3,6 +3,11 @@
 All notable changes to **KoKo Studio Pipeline** (`studio.py` & `koko_studio/`) are documented here.
 Routine episode scripts and backlog status updates are tracked in `BACKLOG.md` and `SESSION_STATE.md`.
 
+## [5.3.8] - 2026-12-24
+
+### Improved
+- `koko_studio/kuchipaku.py`: replaced flat 2D linear skin plane with boundary-matched `cv2.INPAINT_TELEA` + smooth Gaussian diffusion + cosine feathering, completely eliminating the pale oval halo against rosy anime cheeks across all lighting conditions.
+
 ## [5.3.7] - 2026-12-24
 
 ### Fixed

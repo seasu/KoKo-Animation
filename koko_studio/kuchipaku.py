@@ -196,32 +196,31 @@ def erase_mouth_skin_plane(
     mouth_wh: tuple[float, float],
     angle_deg: float = 0.0,
 ) -> np.ndarray:
-    """Erase original static mouth with a rotated 1.55x 2D linear RGB skin plane.
+    """Seamlessly erase original mouth using boundary-matched Telea inpainting + soft diffusion.
 
-    Uses a solid 100% erase plateau over dist <= 0.72 and feathers only 0.72..1.0 so
-    no edge of the original mouth ever peeks through.
+    Unlike a flat 2D linear plane (which creates a pale oval halo against rosy anime cheeks),
+    boundary-interpolated inpainting smoothly carries the exact left/right cheek blush,
+    philtrum highlight, and warm lower chin tone into the erased region.
     """
+    import cv2  # type: ignore
+
     H, W = frame_bgr.shape[:2]
     cx, cy = center_xy
     mw, mh = mouth_wh
 
-    # Expanded erase radii (1.55x) to completely cover original mouth & shadow
-    rx = max(12.0, mw * 0.78)
-    ry = max(10.0, mh * 0.78)
-    outer_rx = rx * 1.55
-    outer_ry = ry * 1.55
+    rx = max(12.0, mw * 0.74)
+    ry = max(10.0, mh * 0.74)
 
-    pad = int(np.ceil(max(outer_rx, outer_ry))) + 4
+    pad = int(np.ceil(max(rx, ry) * 1.6)) + 8
     bx0, by0 = max(0, int(cx) - pad), max(0, int(cy) - pad)
     bx1, by1 = min(W, int(cx) + pad), min(H, int(cy) + pad)
-    if bx1 <= bx0 + 6 or by1 <= by0 + 6:
+    if bx1 <= bx0 + 8 or by1 <= by0 + 8:
         return frame_bgr
 
     patch_bgr = frame_bgr[by0:by1, bx0:bx1]
     ph, pw = patch_bgr.shape[:2]
     yy, xx = np.mgrid[0:ph, 0:pw].astype(np.float32)
 
-    # Rotate coordinates into mouth local frame
     rad = np.radians(angle_deg)
     cos_a, sin_a = float(np.cos(rad)), float(np.sin(rad))
     dx = xx - (cx - bx0)
@@ -229,34 +228,20 @@ def erase_mouth_skin_plane(
     lx = dx * cos_a + dy * sin_a
     ly = -dx * sin_a + dy * cos_a
 
-    dist_inner = np.sqrt((lx / rx) ** 2 + (ly / ry) ** 2)
-    dist_outer = np.sqrt((lx / outer_rx) ** 2 + (ly / outer_ry) ** 2)
+    dist = np.sqrt((lx / rx) ** 2 + (ly / ry) ** 2)
 
-    luma = 0.114 * patch_bgr[:, :, 0] + 0.587 * patch_bgr[:, :, 1] + 0.299 * patch_bgr[:, :, 2]
-    # Sample ONLY bright clean cheek/philtrum skin (ly <= ry*0.35), NEVER dark chin/scarf below!
-    skin_ring = (dist_inner >= 1.05) & (dist_outer <= 1.10) & (ly <= ry * 0.35) & (luma > 165)
-    if int(skin_ring.sum()) < 24:
-        skin_ring = (dist_inner >= 1.02) & (dist_outer <= 1.15) & (ly <= ry * 0.55) & (luma > 140)
-    if int(skin_ring.sum()) < 16:
-        skin_ring = (dist_inner >= 1.02) & (luma > 120)
-    if int(skin_ring.sum()) < 12:
-        skin_ring = dist_inner >= 1.0
+    # 1. Exact rotated ellipse mask for Telea boundary-matched inpainting
+    inpaint_mask = (dist <= 0.94).astype(np.uint8) * 255
+    inpainted = cv2.inpaint(patch_bgr, inpaint_mask, inpaintRadius=9, flags=cv2.INPAINT_TELEA)
+    # 2. Gentle diffusion so inpainted skin has zero banding or seam
+    smooth = cv2.GaussianBlur(inpainted, (9, 9), 2.8)
 
-    xs = xx[skin_ring]
-    ys = yy[skin_ring]
-    A = np.stack([xs, ys, np.ones_like(xs)], axis=1)
-    M = np.stack([xx.ravel(), yy.ravel(), np.ones(xx.size, dtype=np.float32)], axis=1)
+    # 3. Smooth cosine feather (100% erased inside dist <= 0.78, seamless fade 0.78..1.00)
+    t = np.clip((dist - 0.78) / 0.22, 0.0, 1.0)
+    alpha = (0.5 * (1.0 + np.cos(np.pi * t)))[:, :, None].astype(np.float32)
 
-    plane = np.empty((ph, pw, 3), dtype=np.float32)
-    for c in range(3):
-        vals = patch_bgr[:, :, c][skin_ring].astype(np.float32)
-        coef, *_ = np.linalg.lstsq(A, vals, rcond=None)
-        plane[:, :, c] = np.clip((M @ coef).reshape(ph, pw), 0, 255)
-
-    # Solid 100% erase up to dist=0.82, crisp soft feather 0.82..1.00 (no semi-transparent lip ghosting)
-    alpha = np.clip((1.0 - dist_inner) / 0.18, 0.0, 1.0)[:, :, None].astype(np.float32)
     out = frame_bgr.copy()
-    blended = patch_bgr.astype(np.float32) * (1.0 - alpha) + plane * alpha
+    blended = patch_bgr.astype(np.float32) * (1.0 - alpha) + smooth.astype(np.float32) * alpha
     out[by0:by1, bx0:bx1] = np.clip(blended, 0, 255).astype(np.uint8)
     return out
 
