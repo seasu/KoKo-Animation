@@ -90,7 +90,23 @@ modal run publish.py --episode episodes/ep07_template --platforms x,bluesky
 
 1. **GitHub（永久免費文字層）**：只放程式碼、`script.json`、`publish.json`、`publish_log.json`、`PUBLISH_HISTORY.md`、角色參照圖；**不放任何 MP4 / WAV**。
 2. **Modal Volume `anime-studio-cache`（工作熱層）**：放模型快取、聲紋檔與進行中集數。發佈完成確認無誤後，可安全清除中間檔（`clips/`、試音檔）釋放空間。
-3. **冷備份母帶層（建議保留 `final/` 原檔，勿只靠 YouTube）**：
+3. **冷備份母帶層（Google Drive 5 TB Google One，永久保存 `final/` 與路線資產）**：
    - YouTube 會二次壓縮畫質，未來剪年度合輯或重配音時仍需要無損母帶。
-   - **主備份：Google Drive（15 GB 免費）** — 方便手機／電腦隨時預覽播放與剪輯合輯（約可存 500+ 集雙版母帶）。
+   - **官方 Google Drive 歸檔結構**（根目錄 `KoKo-Animation`，Folder ID：`1ZDwUZW7mrAsg5Jf290X8vUlCnPdXUMag`）：
+     ```text
+     KoKo-Animation/ (1ZDwUZW7mrAsg5Jf290X8vUlCnPdXUMag)
+     ├── anime_jp/ (1SnieLLAVxYRtPBlr6ZIPQOAoDt6fknPJ)
+     │   ├── assets/ (19DKlTA5xJMZ1v98UfC1kTyaW5SPmOt4N)
+     │   │   ├── koko_jp_v1_ref.wav / .txt
+     │   │   ├── koko_char_ref.jpg
+     │   │   └── koko_mouth_sprites.npz      # 動漫線專屬 Kuchipaku v4 口型精靈圖
+     │   └── episodes/ (1Vh8yXFs5s8qizIIhZ-xUQCizeF_r-eai)
+     │       └── <episode_id>/               # 內含 *_16x9_*.mp4 & *_9x16_*.mp4 雙版母帶
+     └── liveaction_tw/ (1BPKVpGdkPFSfdep6hp0STb6PMm03V7-W)
+         ├── assets/ (1Tp7J_nm6ELBBgbezWeKuyLYIoF_hRkDW)
+         │   └── koko_tw_v1_ref.wav          # 實拍線專屬台灣女聲母檔（走 S2V 原生對嘴）
+         └── episodes/ (1fXqiCXPVU_1knO3xDrWXCkLa5QA3sLEb)
+             └── <episode_id>/               # 內含 *_16x9_*.mp4 & *_9x16_*.mp4 雙版母帶
+     ```
+   - **分類原則**：**路線分目錄（`anime_jp/` vs `liveaction_tw/`，各自獨立 `assets/` 與 `episodes/`）、畫幅看檔名（`_16x9_` vs `_9x16_` 放同一集資料夾）**。
    - **發佈暫存直連 URL（給 Meta / Threads 拉片用）**：使用 Modal 臨時端點或 Cloudflare R2（每月 10 GB 免費），發完即可清理。

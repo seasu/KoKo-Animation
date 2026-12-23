@@ -34,9 +34,10 @@
    - Use `--reassemble-only` ($0.01 CPU) for subtitle, framing, cover, or mix tweaks.
 3. **Zero-Rebuild Cache Discipline**:
    - Do not modify `pip_install` lists in `koko_studio/modal_images.py` unless strictly required.
-4. **Repository Hygiene**:
+4. **Repository & Archive Hygiene**:
    - NEVER commit `.mp4`, `.wav`, `.npz`, `.env`, `.modal.toml`, or temporary review outputs (except canonical character refs explicitly whitelisted in `.gitignore`, e.g. `assets/koko_char_ref.jpg`).
-   - All large media artifacts live on Modal Volume `anime-studio-cache`.
+   - **Hot working storage**: Modal Volume `anime-studio-cache` (`/vol/`).
+   - **Cold master archive**: Google Drive `KoKo-Animation` (`1ZDwUZW7mrAsg5Jf290X8vUlCnPdXUMag`), split by track (`anime_jp/` with JP voice + 2D char ref + Kuchipaku sprites vs `liveaction_tw/` with TW voice ref) and by aspect ratio in filenames (`_16x9_` / `_9x16_`). See `docs/PUBLISHING_SPEC.md` Section 6 for exact Folder IDs.
 
 ---
 
