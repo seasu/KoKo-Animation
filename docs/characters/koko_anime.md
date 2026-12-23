@@ -49,3 +49,6 @@ Keep the exact same 2D anime calico cat-ear girl KoKo from the reference image (
 ```text
 warm golden-hour Japanese 2D anime food illustration, soft delicate hand-drawn ink outlines, gentle cel shading and watercolor warmth, Makoto Shinkai and Kyoto Animation inspired lighting, rising gentle steam, [INSERT FOOD AND TABLE SETTING HERE], no people, no hands, no text
 ```
+
+### 說話鏡動畫 Prompt 鐵則（防 Kuchipaku 雙嘴）
+- 所有要走 Zero-GPU Kuchipaku v4 對嘴的 2D 說話鏡，`video_prompt` **必須明確寫入 `mouth stays gently closed`**，避免 `Wan2.2-TI2V-5B` 自行把嘴巴大幅張開而超出安全抹除區。

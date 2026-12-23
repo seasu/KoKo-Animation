@@ -3,6 +3,12 @@
 All notable changes to **KoKo Studio Pipeline** (`studio.py` & `koko_studio/`) are documented here.
 Routine episode scripts and backlog status updates are tracked in `BACKLOG.md` and `SESSION_STATE.md`.
 
+## [5.3.5] - 2026-12-24
+
+### Fixed
+- `koko_studio/kuchipaku.py`: invert ECC warp matrix (`cv2.invertAffineTransform`) for exact forward Frame-0 -> Frame-i head tracking and restrict skin-plane sampling to bright cheek/philtrum pixels (zero chin/scarf smudge).
+- `docs/characters/koko_anime.md` & `episodes/ep06_weya_anime/script.json`: established `mouth stays gently closed` rule for anime talking-shot `video_prompt` and pixel-measured mouth boxes (±1px).
+
 ## [5.3.4] - 2026-12-24
 
 ### Improved

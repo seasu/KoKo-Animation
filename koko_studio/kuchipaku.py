@@ -233,10 +233,12 @@ def erase_mouth_skin_plane(
     dist_outer = np.sqrt((lx / outer_rx) ** 2 + (ly / outer_ry) ** 2)
 
     luma = 0.114 * patch_bgr[:, :, 0] + 0.587 * patch_bgr[:, :, 1] + 0.299 * patch_bgr[:, :, 2]
-    # Sample clean skin ring OUTSIDE the erase ellipse, excluding dark hair/chin shadows
-    skin_ring = (dist_inner >= 1.05) & (dist_outer <= 1.05) & (luma > 115)
+    # Sample ONLY bright clean cheek/philtrum skin (ly <= ry*0.35), NEVER dark chin/scarf below!
+    skin_ring = (dist_inner >= 1.05) & (dist_outer <= 1.10) & (ly <= ry * 0.35) & (luma > 165)
     if int(skin_ring.sum()) < 24:
-        skin_ring = (dist_inner >= 1.02) & (dist_outer <= 1.15) & (luma > 85)
+        skin_ring = (dist_inner >= 1.02) & (dist_outer <= 1.15) & (ly <= ry * 0.55) & (luma > 140)
+    if int(skin_ring.sum()) < 16:
+        skin_ring = (dist_inner >= 1.02) & (luma > 120)
     if int(skin_ring.sum()) < 12:
         skin_ring = dist_inner >= 1.0
 
@@ -376,14 +378,14 @@ def _track_head_ecc_rigid(
         except cv2.error:
             pass
 
-        # Map Frame-0 mouth center (local ROI coords) through inverse Euclidean warp
-        # findTransformECC maps template (g0) -> input (gi) via `WARP_INVERSE_MAP` convention:
-        # x_i = warp[0,0]*x_0 + warp[0,1]*y_0 + warp[0,2]
+        # findTransformECC(template=g0, input=gi) computes warp mapping gi -> g0 (WARP_INVERSE_MAP).
+        # Invert it to map Frame-0 mouth center (g0) -> current Frame-i (gi) accurately!
+        inv_warp = cv2.invertAffineTransform(warp)
         local_pt = np.array([mcx_s, mcy_s, 1.0], dtype=np.float32)
-        mapped = warp @ local_pt
+        mapped = inv_warp @ local_pt
         cx_arr[i] = rx0 + float(mapped[0]) / s
         cy_arr[i] = ry0 + float(mapped[1]) / s
-        ang_arr[i] = float(np.degrees(np.arctan2(warp[1, 0], warp[0, 0])))
+        ang_arr[i] = float(np.degrees(np.arctan2(inv_warp[1, 0], inv_warp[0, 0])))
 
     if n >= 7:
         win = min(11, n if n % 2 == 1 else n - 1)
