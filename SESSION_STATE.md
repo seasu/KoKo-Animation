@@ -1,15 +1,17 @@
 # SESSION_STATE.md — Active Handoff Baton
 
-- **Last Updated**: 2026-12-24 01:18 (+08:00)
+- **Last Updated**: 2026-12-24 08:02 (+08:00)
 - **Pipeline Version**: `5.3.9`
 - **Production Cadence**: Continuous production within Modal monthly $30 free quota (Usage Limit $28)
 - **GitHub Visibility**: Public (`https://github.com/seasu/KoKo-Animation`)
 - **Google Drive Archive**: `KoKo-Animation` (`1ZDwUZW7mrAsg5Jf290X8vUlCnPdXUMag`) — `anime_jp/` + `liveaction_tw/`
 - **Modal Workspace / Volume**: `seasuwang` (`main`) / `anime-studio-cache`
-- **Active Episode**: `ep07_spring_cleaning` (2027-01-31 — Next up!)
-- **Current Gate**: Ready to start `ep07_spring_cleaning` (`ep06_weya_anime` APPROVED & archived)
+- **Active Episode**: `ep08_lunar_new_year_eve` (2027-02-05 — Next up!)
+- **Current Gate**: Ready to start `ep08_lunar_new_year_eve` (`ep07_spring_cleaning` completed & archived to Google Drive)
 
 ## Just Completed
+- Produced **`ep07_spring_cleaning`** (送神＆年前大掃除／辦年貨, `2027-01-31`, 51s dual 16:9 & 9:16 masters, Japanese VO + solo acoustic guitar BGM, passed all 3 QA Gates including Shot 5 spring couplets & doors-closed re-render) and archived to Google Drive (`1ak3RYaxL4sYk3ZZDbyBqkx4IVzjeCaej`).
+- Fixed `studio.py` ACE-Step `generate_bgm` CUDA tensor -> CPU NumPy conversion before `soundfile.write`.
 - Upgraded to **v5.3.9** (`Kuchipaku v4.2`): fixed ECC forward warp direction (`warp @ p0` directly instead of inverting `warp`), added Skin-Boundary Guard before `cv2.INPAINT_TELEA` (zero chin/scarf/collar bleed), added 2-level coarse-to-fine ECC pyramid, and added 16:9 subtitle auto-wrapping (>22 chars).
 - Remastered `ep02_christmas_secrets`, `ep03_new_years_day`, `ep04_minor_cold`, and `ep05_winter_vacation` with split high-impact Frame-0 cover titles + Kuchipaku v4.2 lip-sync, created canonical `episodes/ep02..ep05/{script,publish}.json`, and updated dual masters in-place on Google Drive.
 - Rebuilt unified KoKo Studio Pipeline v5 (`studio.py` + `koko_studio/*` + `scripts/vol_sync.py` + `scripts/handoff.py`).

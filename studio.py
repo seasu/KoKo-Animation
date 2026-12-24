@@ -292,6 +292,10 @@ def generate_bgm(
         generator=gen,
     )
     audio = result.audios[0]
+    if hasattr(audio, "detach"):
+        audio = audio.detach().cpu().float().numpy()
+    if getattr(audio, "ndim", 1) == 2 and audio.shape[0] <= 2 and audio.shape[1] > 2:
+        audio = audio.T
     sr = getattr(result, "sampling_rate", 48000)
     sf.write(str(out_path), audio, sr)
     vol.commit()

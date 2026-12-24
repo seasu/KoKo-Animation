@@ -16,7 +16,7 @@
 | `ep05_winter_vacation` | 寒假 | 2027-01-21 | `anime` / `ja-JP` | ✅ 完成 | ✅ | ✅ | ✅ | v5.3.9 重製完成（分割大字封面 + Shot 3/5/6 Kuchipaku v4.2，Shot 1 保留原大跳躍歡呼），已原地更新至 Google Drive |
 | `ep06_weya_liveaction` | 尾牙（實拍實驗版） | 2027-01-23 | `liveaction` / `zh-TW` | ✅ 完成 | ✅ | ✅ | ✅ | 首支實拍真人 S2V＋台配驗證成功 |
 | **`ep06_weya_anime`** | **尾牙（2D 動漫正式版）** | **2027-01-23** | **`anime` / `ja-JP`** | ✅ **完成** | ✅ | ✅ | ✅ | 使用者驗收通過！已存 Google Drive `anime_jp/episodes/ep06_weya_anime/` 與 `publish.json` |
-| `ep07_spring_cleaning` | 送神＆年前大掃除／辦年貨 | 2027-01-31 | `anime` / `ja-JP` | 📋 規劃中 | ⬜ | ⬜ | ⬜ | 接續尾牙後進入過年倒數 |
+| **`ep07_spring_cleaning`** | **送神＆年前大掃除／辦年貨** | **2027-01-31** | **`anime` / `ja-JP`** | ✅ **完成** | ✅ | ✅ | ✅ | 51s 雙版母帶完成（分割大字封面 + Kuchipaku v4.2 + 純木吉他），已存 Google Drive `anime_jp/episodes/ep07_spring_cleaning/` |
 | `ep08_lunar_new_year_eve` | 除夕圍爐年夜飯 | 2027-02-05 | 雙版評估 | 📋 規劃中 | ⬜ | ⬜ | ⬜ | 佛跳牆、烏魚子、長年菜、守歲紅包 |
 | `ep09_lunar_new_year_day` | 大年初一走春拜年 | 2027-02-06 | `anime` / `ja-JP` | 📋 規劃中 | ⬜ | ⬜ | ⬜ | 廟宇祈福、刮刮樂 |
 | `ep10_lantern_festival` | 元宵節賞燈吃元宵 | 2027-02-20 | `anime` / `ja-JP` | 📋 規劃中 | ⬜ | ⬜ | ⬜ | 燈會、猜燈謎、冬季最終回 |

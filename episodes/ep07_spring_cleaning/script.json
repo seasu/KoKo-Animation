@@ -1,0 +1,123 @@
+{
+  "episode_id": "ep07_spring_cleaning",
+  "title_tc": "送神為什麼要給灶神吃甜甜的麥芽糖？！",
+  "subtitle_cover_tc": "送神為什麼要給灶神\n吃甜甜的麥芽糖？！",
+  "publish_date": "20270131",
+  "mode": "anime",
+  "lang": "ja-JP",
+  "hero_ref_shot": 1,
+  "end_card_title_tc": "可可的送神物語",
+  "end_card_cta_tc": "Koko's Spring Cleaning",
+  "bgm": {
+    "instrument": "guitar",
+    "prompt": "warm cozy solo acoustic fingerstyle guitar melody, gentle cheerful winter afternoon pace",
+    "duration_sec": 46.0,
+    "seed": 707,
+    "steps": 16,
+    "volume": 0.22
+  },
+  "shots": [
+    {
+      "shot_id": 1,
+      "subtitle_tc": "你知道嗎？年前送神祭灶，竟然要請灶神吃超黏的甜糖喔！",
+      "tts_text": "ねえねえ、知ってる？台湾の年末『ソウシェン』では、かまどの神様にすっごく甘い飴を食べてもらうんだよ！",
+      "face_edit_prompt": "Keep the exact same 2D anime calico cat-ear girl KoKo from the reference image (warm orange-ginger hair and ear on the left, creamy white center bangs with small ahoge, dark chocolate brown hair and ear on the right, warm golden-amber eyes, oversized cream cable-knit sweater, terracotta red knit scarf with fringe), preserving the soft hand-drawn ink outlines and warm golden-hour watercolor-anime aesthetic. Medium close-up waist-up shot sitting at a cozy wooden table in a sunlit winter living room with a soft blurred festive red lantern in the warm background, a small ceramic saucer of glossy golden malt candy on the table in front of her, curious cheerful gentle closed-mouth smile looking directly at the viewer, warm afternoon sunlight, 16:9 anime cinematic composition.",
+      "video_prompt": "gentle 2D anime character animation, subtle breathing, soft natural eye blinks, slight cat ear twitch, head stays steady and level, mouth stays gently closed, warm golden sunlight dust motes floating in cozy room",
+      "use_char_ref": true,
+      "use_face_lock": true,
+      "native_s2v": false,
+      "pan_9x16": "center",
+      "kuchipaku_mouth_box": [
+        597,
+        242,
+        60,
+        38
+      ],
+      "kuchipaku_base_tilt_deg": -6.0,
+      "seed": 7101,
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 2,
+      "subtitle_tc": "因為灶神會回天庭打小報告，吃甜甜就會幫大家多說好話！",
+      "tts_text": "かまどの神様は天界へ一年の報告に行くから、甘いお菓子でいいことばっかり言ってもらうんだって！",
+      "keyframe_prompt": "Warm golden-hour Japanese 2D anime food and culture illustration, soft delicate hand-drawn ink outlines, Studio Ghibli and Makoto Shinkai inspired warm painterly lighting, close-up of glossy amber Taiwanese malt candy slices and traditional sweet peanut brittle arranged neatly on a red-and-gold lacquer offering plate on a rustic wooden kitchen table, a small ceramic cup of sweet red tangyuan rice balls nearby, gentle wisps of warm incense smoke rising in soft golden sunlight, festive red paper background bokeh, appetizing anime cel-shading and watercolor warmth, no people, no hands, no text.",
+      "video_prompt": "gentle 2D anime cinematic slow push-in on glossy golden malt candy and sweet tangyuan offering plate, soft rising wisps of warm incense smoke and shimmering amber sunlight",
+      "use_char_ref": false,
+      "use_face_lock": false,
+      "native_s2v": false,
+      "pan_9x16": "center",
+      "seed": 7102,
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 3,
+      "subtitle_tc": "等神明放假回天庭後，大家才會開始「清囤」大掃除喔！",
+      "tts_text": "神様が天界へお休みに行ってる間に、みんなで大掃除『チントゥン』を始めるんだよ！",
+      "face_edit_prompt": "Keep the exact same 2D anime calico cat-ear girl KoKo from the reference image (warm orange-ginger hair and ear on the left, creamy white center bangs with small ahoge, dark chocolate brown hair and ear on the right, warm golden-amber eyes, oversized cream cable-knit sweater, terracotta red knit scarf with fringe), preserving the soft hand-drawn ink outlines and warm golden-hour watercolor-anime aesthetic. Medium close-up waist-up shot in a bright sunlit cozy wooden room, holding a traditional cute fluffy feather duster resting gently by her shoulder with one clean 5-fingered hand, bright cheerful gentle closed-mouth smile looking directly at the viewer, sparkling sunlit window bokeh in background, 16:9 anime composition.",
+      "video_prompt": "gentle 2D anime cheerful animation, subtle breathing, soft eye blinks, gentle cat ear twitch, head stays steady and level, mouth stays gently closed, soft sunlit dust motes drifting in cozy room",
+      "use_char_ref": true,
+      "use_face_lock": true,
+      "native_s2v": false,
+      "pan_9x16": "center",
+      "kuchipaku_mouth_box": [
+        570,
+        216,
+        56,
+        36
+      ],
+      "kuchipaku_base_tilt_deg": -4.0,
+      "emotion": "curious",
+      "seed": 7103,
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 4,
+      "subtitle_tc": "掃完屋子就要去迪化街辦年貨，紅燈籠跟乾貨香氣超有年味！",
+      "tts_text": "お掃除が終わったら、としこしいちば『ディーホワジェ』へ買い出し！あかいちょうちんと美味しい香りでワクワクするよ！",
+      "keyframe_prompt": "Warm golden-hour Japanese 2D anime scenery illustration, soft delicate hand-drawn ink outlines, Studio Ghibli and Makoto Shinkai inspired warm festive lighting, atmospheric view of historic Taiwanese Dihua Street arcade during Lunar New Year market, rows of glowing crimson red lanterns with golden tassels hanging overhead, charming wooden market stalls overflowing with baskets of dried shiitake mushrooms, red dates, melon seeds, candied kumquats, and festive red gift tins, warm golden afternoon sunbeams streaming through the arcade, nostalgic anime painterly warmth, no close-up faces, no readable text.",
+      "video_prompt": "gentle 2D anime slow cinematic pan across festive Taiwanese New Year market stalls and softly swaying glowing red lanterns in warm afternoon sunbeams",
+      "use_char_ref": false,
+      "use_face_lock": false,
+      "native_s2v": false,
+      "pan_9x16": "pan_left_to_right",
+      "seed": 7104,
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 5,
+      "subtitle_tc": "最後貼上全新紅春聯，把舊年的霉氣通通掃出門外迎好運！",
+      "tts_text": "最後は真っ赤な『しゅんれん』を貼って、去年の悪い運気をぜんぶ追い出して幸運をお迎えするの！",
+      "keyframe_prompt": "Warm golden-hour Japanese 2D anime architectural illustration, soft delicate hand-drawn ink outlines, Kyoto Animation and Makoto Shinkai inspired warm sunset light, charming traditional Taiwanese dark wooden double-door entrance freshly decorated with flat pasted crimson red paper spring couplet strips (two long vertical red paper strips pasted flat on left and right wooden doorposts, one horizontal red strip pasted above the lintel, and a diamond-shaped crimson red square paper pasted in the center of the wooden door) accented with subtle golden flecks and artistic brush strokes, two glowing round red lanterns hanging under the wooden eaves, potted bright kumquat trees with golden fruits beside the door, warm sunset glow, no fabric curtain, no noren, no hanging cloth, no people, no hands.",
+      "video_prompt": "gentle 2D anime slow cinematic push-in on traditional wooden double doors that remain completely shut and closed, pasted red spring couplets stay flat and still, glowing red lanterns gently swaying in the warm sunset breeze, golden kumquat leaves softly rustling, warm sunset glow, no people, no characters, doors stay closed",
+      "use_char_ref": false,
+      "use_face_lock": false,
+      "native_s2v": false,
+      "pan_9x16": "center",
+      "seed": 7305,
+      "duration_sec": 5.5
+    },
+    {
+      "shot_id": 6,
+      "subtitle_tc": "大掃除別累壞囉，泡杯熱茶跟可可一起迎接新年吧！",
+      "tts_text": "大掃除で疲れすぎないでね！温かいお茶を飲みながら、ココと一緒に新年を迎えよう！",
+      "face_edit_prompt": "Keep the exact same 2D anime calico cat-ear girl KoKo from the reference image (warm orange-ginger hair and ear on the left, creamy white center bangs with small ahoge, dark chocolate brown hair and ear on the right, warm golden-amber eyes, oversized cream cable-knit sweater, terracotta red knit scarf with fringe), preserving the soft hand-drawn ink outlines and warm golden-hour watercolor-anime aesthetic. Medium close-up sitting in the cozy wooden living room at warm twilight, holding a warm ceramic mug of amber tea with gentle white steam using both clean 5-fingered hands (no candle, no flame), warm affectionate closed-mouth smile looking directly at the viewer, soft glowing red and gold festive lantern bokeh outside the window, natural 16:9 widescreen anime composition.",
+      "video_prompt": "gentle 2D anime warm cozy evening atmosphere, subtle breathing and soft eye blinks, head stays steady and level, mouth stays gently closed, rising gentle white steam from hot tea mug, soft glowing festive lantern bokeh",
+      "use_char_ref": true,
+      "use_face_lock": true,
+      "native_s2v": false,
+      "end_card": true,
+      "pan_9x16": "center",
+      "kuchipaku_mouth_box": [
+        595,
+        277,
+        68,
+        36
+      ],
+      "kuchipaku_base_tilt_deg": -3.0,
+      "emotion": "warm",
+      "seed": 7106,
+      "duration_sec": 5.5
+    }
+  ]
+}
