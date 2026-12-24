@@ -1,6 +1,6 @@
 # SESSION_STATE.md — Active Handoff Baton
 
-- **Last Updated**: 2026-12-24 08:02 (+08:00)
+- **Last Updated**: 2026-12-24 11:00 (+08:00)
 - **Pipeline Version**: `5.3.9`
 - **Production Cadence**: Continuous production within Modal monthly $30 free quota (Usage Limit $28)
 - **GitHub Visibility**: Public (`https://github.com/seasu/KoKo-Animation`)
@@ -10,6 +10,8 @@
 - **Current Gate**: Ready to start `ep08_lunar_new_year_eve` (`ep07_spring_cleaning` completed & archived to Google Drive)
 
 ## Just Completed
+- Finalized `$0` Publishing Architecture: **YouTube 16:9 + Shorts** fully automated via Modal `koko-social-secrets` + GitHub Actions (`MODAL_TOKEN_ID/SECRET`, verified green run `#51482473056`); **Facebook Personal (→IG) & Threads** handled via Muse; **X.com** disabled by default (2026 Pay-Per-Use).
+- Live-scheduled `ep02_christmas_secrets` on YouTube 16:9 (`12/25 18:00`, `rXYSXRE_z-E`) & Shorts (`12/25 20:00`, `tICjhsyR0X0`) and logged to `PUBLISH_HISTORY.md`.
 - Produced **`ep07_spring_cleaning`** (送神＆年前大掃除／辦年貨, `2027-01-31`, 51s dual 16:9 & 9:16 masters, Japanese VO + solo acoustic guitar BGM, passed all 3 QA Gates including Shot 5 spring couplets & doors-closed re-render) and archived to Google Drive (`1ak3RYaxL4sYk3ZZDbyBqkx4IVzjeCaej`).
 - Fixed `studio.py` ACE-Step `generate_bgm` CUDA tensor -> CPU NumPy conversion before `soundfile.write`.
 - Upgraded to **v5.3.9** (`Kuchipaku v4.2`): fixed ECC forward warp direction (`warp @ p0` directly instead of inverting `warp`), added Skin-Boundary Guard before `cv2.INPAINT_TELEA` (zero chin/scarf/collar bleed), added 2-level coarse-to-fine ECC pyramid, and added 16:9 subtitle auto-wrapping (>22 chars).

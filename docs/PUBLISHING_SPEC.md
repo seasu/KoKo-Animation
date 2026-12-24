@@ -4,15 +4,15 @@
 
 ---
 
-## 1. 支援平台與分期規劃
+## 1. 支援平台與分工架構（官方定案）
 
-| 階段 | 平台 | 上傳素材 | 最佳發佈時段（台灣 UTC+8） | 排程 / 導流機制 |
+| 發佈通道 | 平台 | 上傳素材 | 最佳發佈時段（台灣 UTC+8） | 機制與說明 |
 | :--- | :--- | :---: | :---: | :--- |
-| **Phase 1** | **YouTube（正片）** | `16x9` MP4 + `cover_16x9.png` | **18:00** | 原生 `publishAt` 排程＋依路線自動歸入播放清單 |
-| **Phase 1** | **Facebook 粉專 Reels** | `9x16` MP4 | **19:30** | 支援排程；實測既有的 FB→IG 自動連動 |
-| **Phase 1** | **YouTube Shorts** | `9x16` MP4 | **20:00** | 錯開正片 2 小時＋自動帶 `#Shorts` |
-| **Phase 1** | **Threads** | `9x16` MP4 | **21:00** | 晚間高互動時段，透過公開暫存 URL 拉檔 |
-| **Phase 2** | **X.com (Twitter)** | `16x9` 或 `9x16` MP4 | **20:00**（日本 21:00） | 主文僅發原生影片（防限流），自動在**第一則留言（Reply）**補上 YouTube 連結 |
+| **雲端全自動（GitHub Actions + Modal）** | **YouTube（正片）** | `16x9` MP4 | **18:00** | ✅ 已打通！官方免費 API 原生 `publishAt` 排程＋自動寫入 `PUBLISH_HISTORY.md` |
+| **雲端全自動（GitHub Actions + Modal）** | **YouTube Shorts** | `9x16` MP4 | **20:00** | ✅ 已打通！錯開正片 2 小時＋自動帶 `#Shorts` |
+| **本機 / Muse 發佈** | **Facebook 個人帳號（→自動同步 IG）** | `9x16` MP4 | **19:30** | Meta 官方 API 僅支援粉專，個人帳號統一由 Muse 發佈並自動同步 IG |
+| **本機 / Muse 發佈** | **Threads** | `9x16` MP4 | **21:00** | 由 Muse 一併發佈（免建 Meta App 與 Cloudflare R2） |
+| **預設關閉（僅手動）** | **X.com (Twitter)** | `16x9` / `9x16` | **20:00** | 2026 年改為 Pay-Per-Use 收費，依 `$0` 原則預設關閉 |
 
 ---
 
