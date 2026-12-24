@@ -1,15 +1,16 @@
 # SESSION_STATE.md — Active Handoff Baton
 
-- **Last Updated**: 2026-12-24 11:00 (+08:00)
+- **Last Updated**: 2026-12-24 12:35 (+08:00)
 - **Pipeline Version**: `5.3.9`
 - **Production Cadence**: Continuous production within Modal monthly $30 free quota (Usage Limit $28)
 - **GitHub Visibility**: Public (`https://github.com/seasu/KoKo-Animation`)
 - **Google Drive Archive**: `KoKo-Animation` (`1ZDwUZW7mrAsg5Jf290X8vUlCnPdXUMag`) — `anime_jp/` + `liveaction_tw/`
 - **Modal Workspace / Volume**: `seasuwang` (`main`) / `anime-studio-cache`
-- **Active Episode**: `ep08_lunar_new_year_eve` (2027-02-05 — Next up!)
-- **Current Gate**: Ready to start `ep08_lunar_new_year_eve` (`ep07_spring_cleaning` completed & archived to Google Drive)
+- **Active Episode**: `ep09_lunar_new_year_day` (2027-02-06 — Next up after Jan 1 Modal quota reset!)
+- **Current Gate**: Ready to start `ep09_lunar_new_year_day` (`ep08_lunar_new_year_eve` completed, archived & YouTube-scheduled)
 
 ## Just Completed
+- Produced **`ep08_lunar_new_year_eve`** (除夕圍爐年夜飯, `2027-02-05`, 55s dual 16:9 & 9:16 masters, Japanese VO + solo piano BGM, passed ALL 3 QA Gates on the very first try with zero re-rolls!), uploaded to Google Drive (`1VQ6WWh8ELvlLP6o4C_tZpYy1jvAVh79r`), and scheduled on YouTube 16:9 + Shorts.
 - Finalized `$0` Publishing Architecture: **YouTube 16:9 + Shorts** fully automated via Modal `koko-social-secrets` + GitHub Actions (`MODAL_TOKEN_ID/SECRET`, verified green run `#51482473056`); **Facebook Personal (→IG) & Threads** handled via Muse; **X.com** disabled by default (2026 Pay-Per-Use).
 - Live-scheduled `ep02_christmas_secrets` on YouTube 16:9 (`12/25 18:00`, `rXYSXRE_z-E`) & Shorts (`12/25 20:00`, `tICjhsyR0X0`) and logged to `PUBLISH_HISTORY.md`.
 - Produced **`ep07_spring_cleaning`** (送神＆年前大掃除／辦年貨, `2027-01-31`, 51s dual 16:9 & 9:16 masters, Japanese VO + solo acoustic guitar BGM, passed all 3 QA Gates including Shot 5 spring couplets & doors-closed re-render) and archived to Google Drive (`1ak3RYaxL4sYk3ZZDbyBqkx4IVzjeCaej`).

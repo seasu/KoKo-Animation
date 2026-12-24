@@ -10,3 +10,4 @@
 | `ep05_winter_vacation` | `anime` | [已發佈](https://www.youtube.com/watch?v=Jq8VpUt-9uk) | [已發佈](https://www.youtube.com/watch?v=iUvg6mhKo50) | — | — | — |
 | `ep06_weya_anime` | `anime` | [已發佈](https://www.youtube.com/watch?v=mFbIgMX9Lco) | [已發佈](https://www.youtube.com/watch?v=Plqk-ttehac) | — | — | — |
 | `ep07_spring_cleaning` | `anime` | [已發佈](https://www.youtube.com/watch?v=7opdEKOxodY) | [已發佈](https://www.youtube.com/watch?v=dkEGFdS8B8M) | — | — | — |
+| `ep08_lunar_new_year_eve` | `anime` | [已發佈](https://www.youtube.com/watch?v=uikwtYnWEtM) | [已發佈](https://www.youtube.com/watch?v=mPBwrWbkSd0) | — | — | — |
