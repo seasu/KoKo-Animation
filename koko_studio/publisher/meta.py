@@ -23,8 +23,14 @@ def publish_facebook_reel(
     public_video_url: str,
     spec: PlatformPostSpec,
     publish_at_iso: str = "",
+    video_path: str | Path | None = None,
 ) -> dict[str, str]:
-    """Publish or schedule a 9:16 Reel to a Facebook Page via Meta Graph API."""
+    """Publish or schedule a 9:16 Reel to a Facebook Page via Meta Graph API.
+
+    Supports direct binary upload to rupload.facebook.com when `video_path` is given
+    (zero external R2/S3 hosting required!), or hosted URL transfer via `public_video_url`.
+    """
+    from pathlib import Path
     import requests  # type: ignore
 
     page_id = os.environ.get("META_PAGE_ID", "")
@@ -42,15 +48,31 @@ def publish_facebook_reel(
     init_resp.raise_for_status()
     video_id = init_resp.json()["video_id"]
 
-    # Step 2: Hosted URL transfer (Meta fetches from public R2/Modal URL)
-    up_resp = requests.post(
-        f"https://rupload.facebook.com/video-upload/{GRAPH_API_VERSION}/{video_id}",
-        headers={
-            "Authorization": f"OAuth {access_token}",
-            "file_url": public_video_url,
-        },
-        timeout=120,
-    )
+    # Step 2: Direct binary upload (preferred, no R2 needed) or hosted URL transfer
+    upload_url = f"https://rupload.facebook.com/video-upload/{GRAPH_API_VERSION}/{video_id}"
+    if video_path is not None and Path(video_path).exists():
+        raw_bytes = Path(video_path).read_bytes()
+        up_resp = requests.post(
+            upload_url,
+            headers={
+                "Authorization": f"OAuth {access_token}",
+                "offset": "0",
+                "file_size": str(len(raw_bytes)),
+            },
+            data=raw_bytes,
+            timeout=180,
+        )
+    elif public_video_url:
+        up_resp = requests.post(
+            upload_url,
+            headers={
+                "Authorization": f"OAuth {access_token}",
+                "file_url": public_video_url,
+            },
+            timeout=120,
+        )
+    else:
+        raise RuntimeError("Either video_path or public_video_url is required for Facebook Reels upload.")
     up_resp.raise_for_status()
 
     # Step 3: Finish & publish (or schedule if > 10 min in future)

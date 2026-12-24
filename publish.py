@@ -130,12 +130,12 @@ def execute_publish(
             res = upload_youtube_video(mp4_9x16, spec, publish_at_iso=pub_at)
         elif name == "facebook":
             video_used = mp4_9x16.name
-            if not public_base:
-                raise RuntimeError("PUBLIC_MEDIA_BASE_URL is required for Facebook Graph API URL upload.")
+            pub_url = f"{public_base}/{cfg.episode_id}/{mp4_9x16.name}" if public_base else ""
             res = publish_facebook_reel(
-                f"{public_base}/{cfg.episode_id}/{mp4_9x16.name}",
+                pub_url,
                 spec,
                 publish_at_iso=pub_at,
+                video_path=mp4_9x16,
             )
         elif name == "threads":
             video_used = mp4_9x16.name

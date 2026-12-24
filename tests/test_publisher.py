@@ -20,7 +20,7 @@ def test_publish_config_dual_track_generation(tmp_path: Path):
     assert cfg.get_publish_at("threads") == "2027-02-01T21:00:00+08:00"
     assert cfg.youtube_16x9.enabled is True
     assert cfg.youtube_shorts.enabled is True
-    assert cfg.x.enabled is True
+    assert cfg.x.enabled is False
     assert "#Shorts" in cfg.youtube_shorts.title
 
     out = tmp_path / "publish.json"

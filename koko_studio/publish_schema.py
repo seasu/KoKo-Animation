@@ -124,7 +124,7 @@ class PublishConfig:
                 privacy="public",
             ),
             x=PlatformPostSpec(
-                enabled=is_anime,
+                enabled=False,  # X.com switched to Pay-Per-Use in 2026; disabled by default ($0 policy)
                 publish_at=_slot("x"),
                 title=script.title_tc,
                 caption=(
