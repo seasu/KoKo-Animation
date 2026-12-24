@@ -4,4 +4,4 @@
 
 | 集數 ID | 路線 | YouTube 16:9 | YT Shorts | Facebook | Threads | X.com |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| *尚無自動發佈紀錄* | — | — | — | — | — | — |
+| `ep02_christmas_secrets` | `anime` | [已發佈](https://www.youtube.com/watch?v=rXYSXRE_z-E) | [已發佈](https://www.youtube.com/watch?v=tICjhsyR0X0) | — | — | — |
