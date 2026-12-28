@@ -108,7 +108,7 @@ class PublishConfig:
                 privacy="private",
             ),
             facebook=PlatformPostSpec(
-                enabled=True,
+                enabled=False,  # Handled via Muse (personal profile auto-syncs to IG); not Meta Page API
                 publish_at=_slot("facebook"),
                 title=script.title_tc,
                 caption=f"{script.title_tc}\n{summary}\n你也有聽過這個習俗嗎？留言跟我分享！",
@@ -116,7 +116,7 @@ class PublishConfig:
                 privacy="private",
             ),
             threads=PlatformPostSpec(
-                enabled=True,
+                enabled=False,  # Handled via Muse; not Threads Graph API
                 publish_at=_slot("threads"),
                 title=script.title_tc,
                 caption=f"{script.title_tc} 🐱\n{summary}\n大家覺得呢？",
