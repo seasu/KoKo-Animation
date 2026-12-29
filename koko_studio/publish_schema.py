@@ -54,6 +54,8 @@ class PublishConfig:
     gdrive_9x16_id: str = ""
     gdrive_thumbnail_id: str = ""
     gdrive_srt_id: str = ""  # Optional external .srt CC subtitle file ID (requires youtube.force-ssl scope)
+    media_16x9_url: str = ""  # Optional direct HTTPS asset URL (e.g., GitHub Release asset)
+    media_9x16_url: str = ""
     youtube_16x9: PlatformPostSpec = field(default_factory=PlatformPostSpec)
     youtube_shorts: PlatformPostSpec = field(default_factory=PlatformPostSpec)
     facebook: PlatformPostSpec = field(default_factory=PlatformPostSpec)
@@ -160,6 +162,8 @@ class PublishConfig:
             "gdrive_9x16_id": data.get("gdrive_9x16_id", ""),
             "gdrive_thumbnail_id": data.get("gdrive_thumbnail_id", ""),
             "gdrive_srt_id": data.get("gdrive_srt_id", ""),
+            "media_16x9_url": data.get("media_16x9_url", ""),
+            "media_9x16_url": data.get("media_9x16_url", ""),
         }
         for p in ALL_PLATFORMS:
             raw = data.get(p, {})

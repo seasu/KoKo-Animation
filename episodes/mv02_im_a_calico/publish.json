@@ -8,6 +8,7 @@
   "gdrive_9x16_id": "1_jMKHjjnuU-GwWioV5yMJPSYM_9FZA_j",
   "gdrive_thumbnail_id": "16ajo3t1vSRUAraAdHACdsu9uLR5F_PO6",
   "gdrive_srt_id": "1-Jir68Z27rIuDDe9ySzoguWGIo0GQ5Ut",
+  "media_9x16_url": "https://github.com/seasu/KoKo-Animation/releases/download/media-mv02/mv02_im_a_calico_SHORTS_58s_9x16.mp4",
   "youtube_16x9": {
     "enabled": true,
     "publish_at": "2026-12-29T19:39:00+08:00",
@@ -28,15 +29,18 @@
     "privacy": "public"
   },
   "youtube_shorts": {
-    "enabled": false,
-    "publish_at": "2026-12-29T20:00:00+08:00",
-    "title": "KoKo《你穿什麼，我都搭 (I'm a Calico)》台北三花貓高訂實拍 MV #Shorts",
-    "caption": "你穿黑的，我送你白的；你穿白的，我送你黑的——Baby, I'm a calico! 🐾✨",
+    "enabled": true,
+    "publish_at": "",
+    "title": "KoKo《你穿什麼，我都搭 (I'm a Calico)》台北三花貓高訂實拍 MV 精華版 🐾 #Shorts",
+    "caption": "你穿黑的，我送你白的；你穿白的，我送你黑的——Baby, I'm a calico! 🐾✨\n\n🎬 完整版 3:21 官方 MV 看這裡：\nhttps://www.youtube.com/watch?v=BbWVQP1ugJA\n\n家裡的三花貓擬人化身台北高訂巨星 KoKo，黑白反轉換裝＋台北 101 夜景熱舞＋敲金罐罐「請問有人要開罐罐嗎？」🐱",
     "hashtags": [
       "KoKo",
       "你穿什麼我都搭",
       "ImACalico",
       "三花貓",
+      "華語MV",
+      "AIMV",
+      "台北101",
       "Shorts"
     ],
     "privacy": "public"

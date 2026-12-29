@@ -15,11 +15,25 @@ def build_youtube_metadata(
     category_id: str = "1",  # 1 = Film & Animation
 ) -> dict[str, Any]:
     """Build YouTube Data API v3 videos.insert body with safe schedule handling."""
+    from datetime import datetime, timezone
+
+    # Only set YouTube native publishAt when the scheduled timestamp is strictly in the future
+    # (YouTube API rejects past publishAt with invalidPublishAt)
+    use_schedule = False
+    if publish_at_iso:
+        try:
+            dt = datetime.fromisoformat(publish_at_iso.replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            use_schedule = dt > datetime.now(timezone.utc)
+        except ValueError:
+            use_schedule = False
+
     status: dict[str, Any] = {
-        "privacyStatus": "private" if publish_at_iso else spec.privacy,
+        "privacyStatus": "private" if use_schedule else spec.privacy,
         "selfDeclaredMadeForKids": False,
     }
-    if publish_at_iso:
+    if use_schedule:
         status["publishAt"] = publish_at_iso
 
     return {

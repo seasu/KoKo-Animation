@@ -88,6 +88,8 @@ def execute_publish(
         gdrive_9x16_id=cfg_dict.get("gdrive_9x16_id", ""),
         gdrive_thumbnail_id=cfg_dict.get("gdrive_thumbnail_id", ""),
         gdrive_srt_id=cfg_dict.get("gdrive_srt_id", ""),
+        media_16x9_url=cfg_dict.get("media_16x9_url", ""),
+        media_9x16_url=cfg_dict.get("media_9x16_url", ""),
     )
     for p in ALL_PLATFORMS:
         if p in cfg_dict:
@@ -112,16 +114,36 @@ def execute_publish(
     srt_path: Path | None = None
 
     cache_dir = Path("/tmp/koko_pub_cache") / cfg.episode_id
-    if not mp4_16x9.exists() and cfg.gdrive_16x9_id:
-        print(f"[GDRIVE] Downloading 16:9 from Google Drive ({cfg.gdrive_16x9_id})...")
-        mp4_16x9 = download_gdrive_file(cfg.gdrive_16x9_id, cache_dir / f"{cfg.episode_id}_16x9.mp4")
-    if not mp4_9x16.exists() and cfg.gdrive_9x16_id:
-        print(f"[GDRIVE] Downloading 9:16 from Google Drive ({cfg.gdrive_9x16_id})...")
-        mp4_9x16 = download_gdrive_file(cfg.gdrive_9x16_id, cache_dir / f"{cfg.episode_id}_9x16.mp4")
-    if cfg.gdrive_thumbnail_id:
+
+    def _download_direct(url: str, dest: Path) -> Path:
+        import requests  # type: ignore
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with requests.get(url, stream=True, timeout=180) as r:
+            r.raise_for_status()
+            with dest.open("wb") as f:
+                for chunk in r.iter_content(chunk_size=1024 * 1024):
+                    if chunk:
+                        f.write(chunk)
+        return dest
+
+    if "youtube_16x9" in platforms and not mp4_16x9.exists():
+        if cfg.media_16x9_url:
+            print(f"[HTTP] Downloading 16:9 from {cfg.media_16x9_url}...")
+            mp4_16x9 = _download_direct(cfg.media_16x9_url, cache_dir / f"{cfg.episode_id}_16x9.mp4")
+        elif cfg.gdrive_16x9_id:
+            print(f"[GDRIVE] Downloading 16:9 from Google Drive ({cfg.gdrive_16x9_id})...")
+            mp4_16x9 = download_gdrive_file(cfg.gdrive_16x9_id, cache_dir / f"{cfg.episode_id}_16x9.mp4")
+    if "youtube_shorts" in platforms and not mp4_9x16.exists():
+        if cfg.media_9x16_url:
+            print(f"[HTTP] Downloading 9:16 from {cfg.media_9x16_url}...")
+            mp4_9x16 = _download_direct(cfg.media_9x16_url, cache_dir / f"{cfg.episode_id}_9x16.mp4")
+        elif cfg.gdrive_9x16_id:
+            print(f"[GDRIVE] Downloading 9:16 from Google Drive ({cfg.gdrive_9x16_id})...")
+            mp4_9x16 = download_gdrive_file(cfg.gdrive_9x16_id, cache_dir / f"{cfg.episode_id}_9x16.mp4")
+    if "youtube_16x9" in platforms and cfg.gdrive_thumbnail_id:
         print(f"[GDRIVE] Downloading thumbnail from Google Drive ({cfg.gdrive_thumbnail_id})...")
         thumb_path = download_gdrive_file(cfg.gdrive_thumbnail_id, cache_dir / "thumbnail.jpg")
-    if cfg.gdrive_srt_id:
+    if "youtube_16x9" in platforms and cfg.gdrive_srt_id:
         print(f"[GDRIVE] Downloading CC subtitles from Google Drive ({cfg.gdrive_srt_id})...")
         srt_path = download_gdrive_file(cfg.gdrive_srt_id, cache_dir / "captions.srt")
 
