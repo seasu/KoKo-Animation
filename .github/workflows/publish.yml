@@ -26,6 +26,11 @@ on:
         required: false
         default: true
         type: boolean
+      captions_only:
+        description: "Upload/update .srt CC captions only onto existing youtube_16x9 video"
+        required: false
+        default: false
+        type: boolean
       force:
         description: "Re-publish even if already recorded in publish_log.json"
         required: false
@@ -74,6 +79,7 @@ jobs:
           platforms = "${{ inputs.platforms }}"
           runner = "${{ inputs.runner }}"
           dry_run = "${{ inputs.dry_run }}" == "true"
+          captions_only = "${{ inputs.captions_only }}" == "true"
           force = "${{ inputs.force }}" == "true"
 
           pub_path = Path(ep) / "publish.json"
@@ -85,7 +91,10 @@ jobs:
           if platforms:
               base_args += ["--platforms", platforms]
 
-          if dry_run:
+          if captions_only:
+              print("[RUNNER] Direct GitHub Actions CC caption upload (ZERO Modal spend!)")
+              cmd = ["python3", "publish.py", "--episode", ep, "--captions-only"]
+          elif dry_run:
               cmd = ["python3", "publish.py", *base_args, "--dry-run"]
           else:
               if force:

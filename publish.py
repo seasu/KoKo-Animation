@@ -306,6 +306,7 @@ def _cli_main() -> None:
     parser.add_argument("--init-config", action="store_true", help="Generate publish.json from script.json")
     parser.add_argument("--dry-run", action="store_true", help="Preview platform copy without calling APIs")
     parser.add_argument("--local-runner", action="store_true", help="Run upload directly without Modal (for GitHub Actions)")
+    parser.add_argument("--captions-only", action="store_true", help="Attach/update .srt CC captions on already-published youtube_16x9")
     parser.add_argument("--force", action="store_true", help="Re-publish even if already recorded in publish_log.json")
     args = parser.parse_args()
 
@@ -319,6 +320,31 @@ def _cli_main() -> None:
         return
     if args.dry_run:
         run_dry_run(ep_dir, args.platforms)
+        return
+    if args.captions_only:
+        import requests  # type: ignore
+        from koko_studio.publisher.youtube import download_gdrive_file, upload_youtube_captions
+
+        cfg = PublishConfig.load(pub_path)
+        log = PublishLog(ep_dir / "publish_log.json")
+        yt_rec = log.records.get("youtube_16x9", {})
+        video_id = yt_rec.get("post_id", "")
+        if not video_id:
+            raise RuntimeError(f"No published youtube_16x9 video_id found in {ep_dir / 'publish_log.json'}")
+        srt_dest = Path("/tmp/koko_pub_cache") / cfg.episode_id / "captions.srt"
+        srt_dest.parent.mkdir(parents=True, exist_ok=True)
+        if cfg.media_srt_url:
+            print(f"[HTTP] Downloading .srt from {cfg.media_srt_url}...")
+            r = requests.get(cfg.media_srt_url, timeout=60)
+            r.raise_for_status()
+            srt_dest.write_bytes(r.content)
+        elif cfg.gdrive_srt_id:
+            print(f"[GDRIVE] Downloading .srt ({cfg.gdrive_srt_id})...")
+            download_gdrive_file(cfg.gdrive_srt_id, srt_dest)
+        else:
+            raise RuntimeError("No media_srt_url or gdrive_srt_id configured in publish.json")
+        res = upload_youtube_captions(video_id, srt_dest, language="zh-Hant")
+        print(f"[CAPTIONS] {res['action']} track {res['caption_id']} ({res['language']}) -> https://www.youtube.com/watch?v={video_id}")
         return
     if args.local_runner:
         cfg = PublishConfig.load(pub_path)

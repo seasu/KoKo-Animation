@@ -77,6 +77,59 @@ def download_gdrive_file(file_id: str, dest: str | Path) -> Path:
     return out_path
 
 
+def upload_youtube_captions(
+    video_id: str,
+    caption_path: str | Path,
+    language: str = "zh-Hant",
+    name: str = "繁體中文／English",
+) -> dict[str, str]:
+    """Attach (or replace) an .srt CC caption track on an existing YouTube video (requires youtube.force-ssl)."""
+    from google.oauth2.credentials import Credentials  # type: ignore
+    from googleapiclient.discovery import build  # type: ignore
+    from googleapiclient.http import MediaFileUpload  # type: ignore
+
+    client_id = os.environ.get("YOUTUBE_CLIENT_ID", "")
+    client_secret = os.environ.get("YOUTUBE_CLIENT_SECRET", "")
+    refresh_token = os.environ.get("YOUTUBE_REFRESH_TOKEN", "")
+    if not (client_id and client_secret and refresh_token):
+        raise RuntimeError("Missing YouTube OAuth secrets.")
+
+    creds = Credentials(
+        token=None,
+        refresh_token=refresh_token,
+        token_uri="https://oauth2.googleapis.com/token",
+        client_id=client_id,
+        client_secret=client_secret,
+    )
+    youtube = build("youtube", "v3", credentials=creds)
+
+    # Check if an identical language track already exists so we update instead of duplicating
+    existing = youtube.captions().list(part="snippet", videoId=video_id).execute().get("items", [])
+    match_id = next((c["id"] for c in existing if c["snippet"].get("language") == language), "")
+    media = MediaFileUpload(str(caption_path), mimetype="application/octet-stream")
+    if match_id:
+        res = youtube.captions().update(
+            part="snippet",
+            body={"id": match_id, "snippet": {"isDraft": False}},
+            media_body=media,
+        ).execute()
+        return {"caption_id": res["id"], "action": "updated", "video_id": video_id, "language": language}
+
+    res = youtube.captions().insert(
+        part="snippet",
+        body={
+            "snippet": {
+                "videoId": video_id,
+                "language": language,
+                "name": name,
+                "isDraft": False,
+            }
+        },
+        media_body=media,
+    ).execute()
+    return {"caption_id": res["id"], "action": "inserted", "video_id": video_id, "language": language}
+
+
 def upload_youtube_video(
     video_path: str | Path,
     spec: PlatformPostSpec,
