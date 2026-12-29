@@ -11,4 +11,4 @@
 | `ep06_weya_anime` | `anime` | [已發佈](https://www.youtube.com/watch?v=mFbIgMX9Lco) | [已發佈](https://www.youtube.com/watch?v=Plqk-ttehac) | — | — | — |
 | `ep07_spring_cleaning` | `anime` | [已發佈](https://www.youtube.com/watch?v=7opdEKOxodY) | [已發佈](https://www.youtube.com/watch?v=dkEGFdS8B8M) | — | — | — |
 | `ep08_lunar_new_year_eve` | `anime` | [已發佈](https://www.youtube.com/watch?v=uikwtYnWEtM) | [已發佈](https://www.youtube.com/watch?v=mPBwrWbkSd0) | — | — | — |
-| `mv02_im_a_calico` | `mv` | [已發佈](https://www.youtube.com/watch?v=BbWVQP1ugJA) | — | — | — | — |
+| `mv02_im_a_calico` | `mv` | [已發佈](https://www.youtube.com/watch?v=BbWVQP1ugJA) | [已發佈](https://www.youtube.com/watch?v=Gfq8VxFSzO4) | — | — | — |
