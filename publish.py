@@ -87,6 +87,7 @@ def execute_publish(
         gdrive_16x9_id=cfg_dict.get("gdrive_16x9_id", ""),
         gdrive_9x16_id=cfg_dict.get("gdrive_9x16_id", ""),
         gdrive_thumbnail_id=cfg_dict.get("gdrive_thumbnail_id", ""),
+        gdrive_srt_id=cfg_dict.get("gdrive_srt_id", ""),
     )
     for p in ALL_PLATFORMS:
         if p in cfg_dict:
@@ -108,6 +109,7 @@ def execute_publish(
     mp4_16x9 = final_dir / f"{cfg.episode_id}_16x9_{date_tag}.mp4"
     mp4_9x16 = final_dir / f"{cfg.episode_id}_9x16_{date_tag}.mp4"
     thumb_path: Path | None = None
+    srt_path: Path | None = None
 
     cache_dir = Path("/tmp/koko_pub_cache") / cfg.episode_id
     if not mp4_16x9.exists() and cfg.gdrive_16x9_id:
@@ -119,6 +121,9 @@ def execute_publish(
     if cfg.gdrive_thumbnail_id:
         print(f"[GDRIVE] Downloading thumbnail from Google Drive ({cfg.gdrive_thumbnail_id})...")
         thumb_path = download_gdrive_file(cfg.gdrive_thumbnail_id, cache_dir / "thumbnail.jpg")
+    if cfg.gdrive_srt_id:
+        print(f"[GDRIVE] Downloading CC subtitles from Google Drive ({cfg.gdrive_srt_id})...")
+        srt_path = download_gdrive_file(cfg.gdrive_srt_id, cache_dir / "captions.srt")
 
     yt_cat = cfg.category_id or ("10" if cfg.mode == "mv" else "1")
     public_base = os.environ.get("PUBLIC_MEDIA_BASE_URL", "").rstrip("/")
@@ -144,6 +149,7 @@ def execute_publish(
                 thumbnail_path=thumb_path,
                 playlist_id=os.environ.get(pl_env, ""),
                 category_id=yt_cat,
+                caption_path=srt_path,
             )
         elif name == "youtube_shorts":
             video_used = mp4_9x16.name

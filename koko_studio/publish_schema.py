@@ -53,6 +53,7 @@ class PublishConfig:
     gdrive_16x9_id: str = ""  # Optional Google Drive file ID for Modal-free GitHub Actions publish
     gdrive_9x16_id: str = ""
     gdrive_thumbnail_id: str = ""
+    gdrive_srt_id: str = ""  # Optional external .srt CC subtitle file ID (requires youtube.force-ssl scope)
     youtube_16x9: PlatformPostSpec = field(default_factory=PlatformPostSpec)
     youtube_shorts: PlatformPostSpec = field(default_factory=PlatformPostSpec)
     facebook: PlatformPostSpec = field(default_factory=PlatformPostSpec)
@@ -158,6 +159,7 @@ class PublishConfig:
             "gdrive_16x9_id": data.get("gdrive_16x9_id", ""),
             "gdrive_9x16_id": data.get("gdrive_9x16_id", ""),
             "gdrive_thumbnail_id": data.get("gdrive_thumbnail_id", ""),
+            "gdrive_srt_id": data.get("gdrive_srt_id", ""),
         }
         for p in ALL_PLATFORMS:
             raw = data.get(p, {})

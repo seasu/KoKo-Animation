@@ -70,6 +70,8 @@ def upload_youtube_video(
     thumbnail_path: str | Path | None = None,
     playlist_id: str = "",
     category_id: str = "1",
+    caption_path: str | Path | None = None,
+    caption_lang: str = "zh-Hant",
 ) -> dict[str, str]:
     """Upload MP4 to YouTube using OAuth2 refresh token from environment secrets."""
     from google.oauth2.credentials import Credentials  # type: ignore
@@ -84,16 +86,14 @@ def upload_youtube_video(
             "Missing YouTube OAuth secrets (YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN)."
         )
 
+    # Omit explicit scopes so Google honors all scopes granted to the refresh token
+    # (works seamlessly for both legacy youtube.upload+youtube and new youtube.upload+youtube.force-ssl tokens)
     creds = Credentials(
         token=None,
         refresh_token=refresh_token,
         token_uri="https://oauth2.googleapis.com/token",
         client_id=client_id,
         client_secret=client_secret,
-        scopes=[
-            "https://www.googleapis.com/auth/youtube.upload",
-            "https://www.googleapis.com/auth/youtube",
-        ],
     )
     youtube = build("youtube", "v3", credentials=creds)
     body = build_youtube_metadata(spec, publish_at_iso=publish_at_iso, category_id=category_id or "1")
@@ -112,6 +112,24 @@ def upload_youtube_video(
             videoId=video_id,
             media_body=MediaFileUpload(str(t_path), mimetype=t_mime),
         ).execute()
+
+    if caption_path and Path(caption_path).exists():
+        try:
+            youtube.captions().insert(
+                part="snippet",
+                body={
+                    "snippet": {
+                        "videoId": video_id,
+                        "language": caption_lang or "zh-Hant",
+                        "name": "繁體中文／English",
+                        "isDraft": False,
+                    }
+                },
+                media_body=MediaFileUpload(str(caption_path), mimetype="application/octet-stream"),
+            ).execute()
+            print(f"[YouTube] Uploaded CC captions ({caption_lang}) -> {video_id}")
+        except Exception as e:
+            print(f"[YouTube] Caption upload skipped (check youtube.force-ssl scope): {e}")
 
     if playlist_id:
         youtube.playlistItems().insert(
