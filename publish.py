@@ -73,16 +73,20 @@ def execute_publish(
     existing_log: dict[str, Any],
     force: bool = False,
 ) -> dict[str, Any]:
-    """Execute actual platform uploads (runs inside Modal container with secrets)."""
+    """Execute actual platform uploads (works on GitHub Actions directly OR Modal container)."""
     from koko_studio.publisher.meta import publish_facebook_reel, publish_threads_video
     from koko_studio.publisher.x_twitter import publish_x_video
-    from koko_studio.publisher.youtube import upload_youtube_video
+    from koko_studio.publisher.youtube import download_gdrive_file, upload_youtube_video
 
     cfg = PublishConfig(
         episode_id=cfg_dict["episode_id"],
         publish_at=cfg_dict["publish_at"],
         mode=cfg_dict.get("mode", "anime"),
         lang=cfg_dict.get("lang", "ja-JP"),
+        category_id=cfg_dict.get("category_id", ""),
+        gdrive_16x9_id=cfg_dict.get("gdrive_16x9_id", ""),
+        gdrive_9x16_id=cfg_dict.get("gdrive_9x16_id", ""),
+        gdrive_thumbnail_id=cfg_dict.get("gdrive_thumbnail_id", ""),
     )
     for p in ALL_PLATFORMS:
         if p in cfg_dict:
@@ -103,6 +107,20 @@ def execute_publish(
     final_dir = EPISODES_DIR / cfg.episode_id / "final"
     mp4_16x9 = final_dir / f"{cfg.episode_id}_16x9_{date_tag}.mp4"
     mp4_9x16 = final_dir / f"{cfg.episode_id}_9x16_{date_tag}.mp4"
+    thumb_path: Path | None = None
+
+    cache_dir = Path("/tmp/koko_pub_cache") / cfg.episode_id
+    if not mp4_16x9.exists() and cfg.gdrive_16x9_id:
+        print(f"[GDRIVE] Downloading 16:9 from Google Drive ({cfg.gdrive_16x9_id})...")
+        mp4_16x9 = download_gdrive_file(cfg.gdrive_16x9_id, cache_dir / f"{cfg.episode_id}_16x9.mp4")
+    if not mp4_9x16.exists() and cfg.gdrive_9x16_id:
+        print(f"[GDRIVE] Downloading 9:16 from Google Drive ({cfg.gdrive_9x16_id})...")
+        mp4_9x16 = download_gdrive_file(cfg.gdrive_9x16_id, cache_dir / f"{cfg.episode_id}_9x16.mp4")
+    if cfg.gdrive_thumbnail_id:
+        print(f"[GDRIVE] Downloading thumbnail from Google Drive ({cfg.gdrive_thumbnail_id})...")
+        thumb_path = download_gdrive_file(cfg.gdrive_thumbnail_id, cache_dir / "thumbnail.jpg")
+
+    yt_cat = cfg.category_id or ("10" if cfg.mode == "mv" else "1")
     public_base = os.environ.get("PUBLIC_MEDIA_BASE_URL", "").rstrip("/")
 
     results: dict[str, Any] = dict(existing_log)
@@ -123,11 +141,18 @@ def execute_publish(
                 mp4_16x9,
                 spec,
                 publish_at_iso=pub_at,
+                thumbnail_path=thumb_path,
                 playlist_id=os.environ.get(pl_env, ""),
+                category_id=yt_cat,
             )
         elif name == "youtube_shorts":
             video_used = mp4_9x16.name
-            res = upload_youtube_video(mp4_9x16, spec, publish_at_iso=pub_at)
+            res = upload_youtube_video(
+                mp4_9x16,
+                spec,
+                publish_at_iso=pub_at,
+                category_id=yt_cat,
+            )
         elif name == "facebook":
             video_used = mp4_9x16.name
             pub_url = f"{public_base}/{cfg.episode_id}/{mp4_9x16.name}" if public_base else ""
@@ -247,17 +272,19 @@ except ImportError:
 
 
 def _cli_main() -> None:
-    parser = argparse.ArgumentParser(description="KoKo Studio Social Publisher (Local dry-run / init)")
+    parser = argparse.ArgumentParser(description="KoKo Studio Social Publisher (Local / GitHub Actions / Modal)")
     parser.add_argument("--episode", required=True, help="Path to episode folder or script.json")
     parser.add_argument("--platforms", default="", help="Comma-separated platforms")
     parser.add_argument("--init-config", action="store_true", help="Generate publish.json from script.json")
     parser.add_argument("--dry-run", action="store_true", help="Preview platform copy without calling APIs")
+    parser.add_argument("--local-runner", action="store_true", help="Run upload directly without Modal (for GitHub Actions)")
+    parser.add_argument("--force", action="store_true", help="Re-publish even if already recorded in publish_log.json")
     args = parser.parse_args()
 
     ep_dir = _resolve_episode_dir(args.episode)
-    script = EpisodeScript.load(ep_dir)
     pub_path = ep_dir / "publish.json"
     if args.init_config:
+        script = EpisodeScript.load(ep_dir)
         cfg = PublishConfig.from_script(script)
         cfg.save(pub_path)
         print(f"[INIT] Wrote {pub_path}")
@@ -265,7 +292,32 @@ def _cli_main() -> None:
     if args.dry_run:
         run_dry_run(ep_dir, args.platforms)
         return
-    print("Tip: use `--dry-run` locally, or `modal run publish.py --episode ...` to publish with Modal Secrets.")
+    if args.local_runner:
+        cfg = PublishConfig.load(pub_path)
+        targets = _parse_platforms(args.platforms, cfg)
+        log = PublishLog(ep_dir / "publish_log.json")
+        script_path = ep_dir / "script.json"
+        if script_path.exists():
+            date_tag = EpisodeScript.load(ep_dir).publish_date or datetime.now().strftime("%Y%m%d")
+        else:
+            date_tag = datetime.now().strftime("%Y%m%d")
+        updated = execute_publish(
+            json.loads(pub_path.read_text(encoding="utf-8")),
+            date_tag,
+            targets,
+            log.records,
+            force=args.force,
+        )
+        (ep_dir / "publish_log.json").write_text(
+            json.dumps(updated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        repo_root = Path(__file__).resolve().parent
+        (repo_root / "PUBLISH_HISTORY.md").write_text(
+            render_publish_history_markdown(repo_root / "episodes"), encoding="utf-8"
+        )
+        print(f"[DONE] Local/GHA publish updated {ep_dir / 'publish_log.json'} and PUBLISH_HISTORY.md")
+        return
+    print("Tip: use `--dry-run`, `--local-runner` (GitHub Actions / zero-Modal), or `modal run publish.py`.")
 
 
 if __name__ == "__main__":

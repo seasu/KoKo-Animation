@@ -1,0 +1,78 @@
+{
+  "episode_id": "mv02_im_a_calico",
+  "publish_at": "2026-12-29T19:39:00+08:00",
+  "mode": "mv",
+  "lang": "zh-TW",
+  "category_id": "10",
+  "gdrive_16x9_id": "1-YElG3bTGgXKYsIdOStsoCs30iLDaWwj",
+  "gdrive_9x16_id": "1_jMKHjjnuU-GwWioV5yMJPSYM_9FZA_j",
+  "gdrive_thumbnail_id": "16ajo3t1vSRUAraAdHACdsu9uLR5F_PO6",
+  "youtube_16x9": {
+    "enabled": true,
+    "publish_at": "2026-12-29T19:39:00+08:00",
+    "title": "KoKo《你穿什麼，我都搭 (I'm a Calico)》Official Music Video 🐾 台北三花貓高訂實拍 MV",
+    "caption": "你穿黑的，我送你白的；你穿白的，我送你黑的——Baby, I'm a calico! 🐾✨",
+    "hashtags": [
+      "KoKo",
+      "你穿什麼我都搭",
+      "ImACalico",
+      "三花貓",
+      "華語MV",
+      "AIMV",
+      "台北101",
+      "貓奴日常",
+      "Mandopop",
+      "NuDisco"
+    ],
+    "privacy": "public"
+  },
+  "youtube_shorts": {
+    "enabled": false,
+    "publish_at": "2026-12-29T20:00:00+08:00",
+    "title": "KoKo《你穿什麼，我都搭 (I'm a Calico)》台北三花貓高訂實拍 MV #Shorts",
+    "caption": "你穿黑的，我送你白的；你穿白的，我送你黑的——Baby, I'm a calico! 🐾✨",
+    "hashtags": [
+      "KoKo",
+      "你穿什麼我都搭",
+      "ImACalico",
+      "三花貓",
+      "Shorts"
+    ],
+    "privacy": "public"
+  },
+  "facebook": {
+    "enabled": false,
+    "publish_at": "2026-12-29T19:30:00+08:00",
+    "title": "KoKo《你穿什麼，我都搭 (I'm a Calico)》Official MV",
+    "caption": "你穿黑的，我送你白的；你穿白的，我送你黑的——Baby, I'm a calico! 🐾✨",
+    "hashtags": [
+      "KoKo",
+      "你穿什麼我都搭",
+      "三花貓"
+    ],
+    "privacy": "public"
+  },
+  "threads": {
+    "enabled": false,
+    "publish_at": "2026-12-29T21:00:00+08:00",
+    "title": "KoKo《你穿什麼，我都搭 (I'm a Calico)》Official MV",
+    "caption": "你穿黑的，我送你白的；你穿白的，我送你黑的——Baby, I'm a calico! 🐾✨",
+    "hashtags": [
+      "KoKo",
+      "你穿什麼我都搭",
+      "三花貓"
+    ],
+    "privacy": "public"
+  },
+  "x": {
+    "enabled": false,
+    "publish_at": "2026-12-29T20:00:00+08:00",
+    "title": "KoKo《你穿什麼，我都搭 (I'm a Calico)》Official MV",
+    "caption": "Baby, I'm a calico! 🐾✨",
+    "hashtags": [
+      "KoKo",
+      "ImACalico"
+    ],
+    "privacy": "public"
+  }
+}

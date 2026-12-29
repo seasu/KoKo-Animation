@@ -33,12 +33,43 @@ def build_youtube_metadata(
     }
 
 
+def download_gdrive_file(file_id: str, dest: str | Path) -> Path:
+    """Download a public Google Drive file (supports large files with virus-scan confirm token)."""
+    import re
+    import requests  # type: ignore
+
+    out_path = Path(dest)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    session = requests.Session()
+    base_url = "https://drive.usercontent.google.com/download"
+    params = {"id": file_id, "export": "download", "confirm": "t"}
+    resp = session.get(base_url, params=params, stream=True, timeout=120)
+    resp.raise_for_status()
+
+    # Fallback if Google returned an HTML confirmation interstitial
+    ctype = resp.headers.get("content-type", "").lower()
+    if "text/html" in ctype:
+        html = resp.text
+        m_uuid = re.search(r'name="uuid"\s+value="([^"]+)"', html)
+        if m_uuid:
+            params["uuid"] = m_uuid.group(1)
+            resp = session.get(base_url, params=params, stream=True, timeout=120)
+            resp.raise_for_status()
+
+    with out_path.open("wb") as f:
+        for chunk in resp.iter_content(chunk_size=1024 * 1024):
+            if chunk:
+                f.write(chunk)
+    return out_path
+
+
 def upload_youtube_video(
     video_path: str | Path,
     spec: PlatformPostSpec,
     publish_at_iso: str = "",
     thumbnail_path: str | Path | None = None,
     playlist_id: str = "",
+    category_id: str = "1",
 ) -> dict[str, str]:
     """Upload MP4 to YouTube using OAuth2 refresh token from environment secrets."""
     from google.oauth2.credentials import Credentials  # type: ignore
@@ -65,7 +96,7 @@ def upload_youtube_video(
         ],
     )
     youtube = build("youtube", "v3", credentials=creds)
-    body = build_youtube_metadata(spec, publish_at_iso=publish_at_iso)
+    body = build_youtube_metadata(spec, publish_at_iso=publish_at_iso, category_id=category_id or "1")
 
     media = MediaFileUpload(str(video_path), mimetype="video/mp4", resumable=True, chunksize=4 * 1024 * 1024)
     request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
@@ -75,9 +106,11 @@ def upload_youtube_video(
 
     video_id = response["id"]
     if thumbnail_path and Path(thumbnail_path).exists():
+        t_path = Path(thumbnail_path)
+        t_mime = "image/jpeg" if t_path.suffix.lower() in {".jpg", ".jpeg"} else "image/png"
         youtube.thumbnails().set(
             videoId=video_id,
-            media_body=MediaFileUpload(str(thumbnail_path), mimetype="image/png"),
+            media_body=MediaFileUpload(str(t_path), mimetype=t_mime),
         ).execute()
 
     if playlist_id:

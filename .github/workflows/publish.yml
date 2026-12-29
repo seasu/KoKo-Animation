@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       episode:
-        description: "Episode folder path (e.g. episodes/ep06_weya_anime)"
+        description: "Episode folder path (e.g. episodes/mv02_im_a_calico)"
         required: true
         type: string
       platforms:
@@ -12,6 +12,15 @@ on:
         required: false
         default: ""
         type: string
+      runner:
+        description: "Execution mode: auto (GHA direct if Drive IDs + YT secrets exist, else Modal), github (zero-Modal), or modal"
+        required: false
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - github
+          - modal
       dry_run:
         description: "Preview copy only without calling social APIs"
         required: false
@@ -42,40 +51,77 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Modal CLI
-        run: pip install --upgrade modal
+      - name: Install YouTube & Modal publisher dependencies
+        run: |
+          pip install --upgrade google-api-python-client google-auth requests modal
 
       - name: Manual dispatch publish
         if: github.event_name == 'workflow_dispatch'
         env:
           MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
           MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PLAYLIST_ANIME: ${{ secrets.YOUTUBE_PLAYLIST_ANIME }}
+          YOUTUBE_PLAYLIST_LIVEACTION: ${{ secrets.YOUTUBE_PLAYLIST_LIVEACTION }}
         run: |
-          ARGS="--episode ${{ inputs.episode }}"
-          if [ -n "${{ inputs.platforms }}" ]; then
-            ARGS="$ARGS --platforms ${{ inputs.platforms }}"
-          fi
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
-            PYTHONPATH=. python3 publish.py $ARGS --dry-run
-          else
-            if [ "${{ inputs.force }}" = "true" ]; then
-              ARGS="$ARGS --force"
-            fi
-            modal run publish.py $ARGS
-          fi
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+
+          ep = "${{ inputs.episode }}"
+          platforms = "${{ inputs.platforms }}"
+          runner = "${{ inputs.runner }}"
+          dry_run = "${{ inputs.dry_run }}" == "true"
+          force = "${{ inputs.force }}" == "true"
+
+          pub_path = Path(ep) / "publish.json"
+          cfg = json.loads(pub_path.read_text(encoding="utf-8")) if pub_path.exists() else {}
+          has_gdrive = bool(cfg.get("gdrive_16x9_id") or cfg.get("gdrive_9x16_id"))
+          has_yt_secrets = bool(os.environ.get("YOUTUBE_CLIENT_ID") and os.environ.get("YOUTUBE_REFRESH_TOKEN"))
+
+          base_args = ["--episode", ep]
+          if platforms:
+              base_args += ["--platforms", platforms]
+
+          if dry_run:
+              cmd = ["python3", "publish.py", *base_args, "--dry-run"]
+          else:
+              if force:
+                  base_args.append("--force")
+              use_github = (runner == "github") or (runner == "auto" and has_gdrive and has_yt_secrets)
+              if use_github:
+                  print("[RUNNER] Direct GitHub Actions publish (ZERO Modal spend!)")
+                  cmd = ["python3", "publish.py", *base_args, "--local-runner"]
+              else:
+                  print("[RUNNER] Modal publish fallback (video stored on Modal Volume or YT secrets not in GHA)")
+                  cmd = ["modal", "run", "publish.py", *base_args]
+
+          env = dict(os.environ, PYTHONPATH=".")
+          subprocess.run(cmd, env=env, check=True)
+          PY
 
       - name: Scheduled scan for due episodes
         if: github.event_name == 'schedule'
         env:
           MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
           MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PLAYLIST_ANIME: ${{ secrets.YOUTUBE_PLAYLIST_ANIME }}
+          YOUTUBE_PLAYLIST_LIVEACTION: ${{ secrets.YOUTUBE_PLAYLIST_LIVEACTION }}
         run: |
           python3 - <<'PY'
-          import json, subprocess
+          import json, os, subprocess
           from datetime import datetime, timezone
           from pathlib import Path
 
           now = datetime.now(timezone.utc)
+          has_yt_secrets = bool(os.environ.get("YOUTUBE_CLIENT_ID") and os.environ.get("YOUTUBE_REFRESH_TOKEN"))
+          env = dict(os.environ, PYTHONPATH=".")
+
           for pub_file in sorted(Path("episodes").glob("*/publish.json")):
               ep_dir = pub_file.parent
               cfg = json.loads(pub_file.read_text(encoding="utf-8"))
@@ -93,11 +139,15 @@ jobs:
                       pending.append(p)
               if not pending:
                   continue
-              print(f"[SCHEDULE] Publishing {ep_dir} -> {pending}")
-              subprocess.run(
-                  ["modal", "run", "publish.py", "--episode", str(ep_dir), "--platforms", ",".join(pending)],
-                  check=True,
-              )
+
+              has_gdrive = bool(cfg.get("gdrive_16x9_id") or cfg.get("gdrive_9x16_id"))
+              if has_gdrive and has_yt_secrets:
+                  print(f"[SCHEDULE/GHA-DIRECT] Publishing {ep_dir} -> {pending} (zero Modal)")
+                  cmd = ["python3", "publish.py", "--episode", str(ep_dir), "--platforms", ",".join(pending), "--local-runner"]
+              else:
+                  print(f"[SCHEDULE/MODAL] Publishing {ep_dir} -> {pending}")
+                  cmd = ["modal", "run", "publish.py", "--episode", str(ep_dir), "--platforms", ",".join(pending)]
+              subprocess.run(cmd, env=env, check=True)
           PY
 
       - name: Commit updated publish logs and PUBLISH_HISTORY.md
