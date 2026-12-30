@@ -90,6 +90,8 @@ def execute_publish(
         gdrive_srt_id=cfg_dict.get("gdrive_srt_id", ""),
         media_16x9_url=cfg_dict.get("media_16x9_url", ""),
         media_9x16_url=cfg_dict.get("media_9x16_url", ""),
+        media_thumbnail_url=cfg_dict.get("media_thumbnail_url", ""),
+        media_srt_url=cfg_dict.get("media_srt_url", ""),
     )
     for p in ALL_PLATFORMS:
         if p in cfg_dict:
@@ -140,12 +142,19 @@ def execute_publish(
         elif cfg.gdrive_9x16_id:
             print(f"[GDRIVE] Downloading 9:16 from Google Drive ({cfg.gdrive_9x16_id})...")
             mp4_9x16 = download_gdrive_file(cfg.gdrive_9x16_id, cache_dir / f"{cfg.episode_id}_9x16.mp4")
-    if "youtube_16x9" in platforms and cfg.gdrive_thumbnail_id:
-        print(f"[GDRIVE] Downloading thumbnail from Google Drive ({cfg.gdrive_thumbnail_id})...")
-        thumb_path = download_gdrive_file(cfg.gdrive_thumbnail_id, cache_dir / "thumbnail.jpg")
-    if "youtube_16x9" in platforms and cfg.gdrive_srt_id:
-        print(f"[GDRIVE] Downloading CC subtitles from Google Drive ({cfg.gdrive_srt_id})...")
-        srt_path = download_gdrive_file(cfg.gdrive_srt_id, cache_dir / "captions.srt")
+    if "youtube_16x9" in platforms:
+        if cfg.media_thumbnail_url:
+            print(f"[HTTP] Downloading thumbnail from {cfg.media_thumbnail_url}...")
+            thumb_path = _download_direct(cfg.media_thumbnail_url, cache_dir / "thumbnail.jpg")
+        elif cfg.gdrive_thumbnail_id:
+            print(f"[GDRIVE] Downloading thumbnail from Google Drive ({cfg.gdrive_thumbnail_id})...")
+            thumb_path = download_gdrive_file(cfg.gdrive_thumbnail_id, cache_dir / "thumbnail.jpg")
+        if cfg.media_srt_url:
+            print(f"[HTTP] Downloading CC subtitles from {cfg.media_srt_url}...")
+            srt_path = _download_direct(cfg.media_srt_url, cache_dir / "captions.srt")
+        elif cfg.gdrive_srt_id:
+            print(f"[GDRIVE] Downloading CC subtitles from Google Drive ({cfg.gdrive_srt_id})...")
+            srt_path = download_gdrive_file(cfg.gdrive_srt_id, cache_dir / "captions.srt")
 
     yt_cat = cfg.category_id or ("10" if cfg.mode == "mv" else "1")
     public_base = os.environ.get("PUBLIC_MEDIA_BASE_URL", "").rstrip("/")

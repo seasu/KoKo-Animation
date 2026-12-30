@@ -1,6 +1,6 @@
 {
   "episode_id": "mv02_im_a_calico",
-  "publish_at": "2026-12-29T19:39:00+08:00",
+  "publish_at": "2026-12-30T17:45:00+08:00",
   "mode": "mv",
   "lang": "zh-TW",
   "category_id": "10",
@@ -8,13 +8,15 @@
   "gdrive_9x16_id": "1_jMKHjjnuU-GwWioV5yMJPSYM_9FZA_j",
   "gdrive_thumbnail_id": "16ajo3t1vSRUAraAdHACdsu9uLR5F_PO6",
   "gdrive_srt_id": "1-Jir68Z27rIuDDe9ySzoguWGIo0GQ5Ut",
-  "media_9x16_url": "https://github.com/seasu/KoKo-Animation/releases/download/media-mv02/mv02_im_a_calico_SHORTS_58s_9x16.mp4",
+  "media_16x9_url": "https://github.com/seasu/KoKo-Animation/releases/download/media-mv02/mv02_im_a_calico_v4_FINAL_16x9.mp4",
+  "media_9x16_url": "https://github.com/seasu/KoKo-Animation/releases/download/media-mv02/mv02_im_a_calico_v4_SHORTS_58s_9x16.mp4",
+  "media_thumbnail_url": "https://github.com/seasu/KoKo-Animation/releases/download/media-mv02/mv02_youtube_thumbnail.jpg",
   "media_srt_url": "https://github.com/seasu/KoKo-Animation/releases/download/media-mv02/mv02_im_a_calico.srt",
   "youtube_16x9": {
     "enabled": true,
-    "publish_at": "2026-12-29T19:39:00+08:00",
+    "publish_at": "",
     "title": "KoKo《你穿什麼，我都搭 (I'm a Calico)》Official Music Video 🐾 台北三花貓高訂實拍 MV",
-    "caption": "你穿黑的，我送你白的；你穿白的，我送你黑的——Baby, I'm a calico! 🐾✨",
+    "caption": "你穿黑的，我送你白的；你穿白的，我送你黑的——\nBaby, I'm a calico! 🐾✨\n\n家裡的三花貓擬人化身台北高訂時尚巨星 KoKo，帶你從早晨八點的精品更衣室、黑白反轉換裝秀、白色黏毛滾筒大戰、金光伸展台貓步走秀、台北捷運金光月台，一路走上台北 101 璀璨煙火天台與星光紅毯！\n\n「You call it shedding, I call it loving.\nYou're my favorite human after all.」\n\n🎵 章節時間軸 Chapters：\n00:00 Intro — Three Colors, Four Paws\n00:14 Verse 1 — 早上八點的五千塊襯衫\n00:31 Pre-Chorus 1 — 白／黑／橘三花會議\n00:39 Chorus 1 — 你穿什麼，我都搭\n01:02 Hook 1 — Strike a Pose (Meow!)\n01:11 Verse 2 — 白色滾筒 × 精品包 × 空氣清淨機\n01:38 Pre-Chorus 2 — 請問有人要開罐罐嗎？\n01:46 Chorus 2 — 金光幾何隧道貓步\n02:02 Interlude — 暖金伸展台 180° 轉身走秀\n02:13 Bridge — 一根白的陪你坐捷運，一根黑的陪你開會去\n02:33 Final Chorus — 台北 101 煙火 × 夕陽天台\n03:05 Outro — Actually… I'm wearing my cat.\n\n💡 記得開啟 YouTube CC 字幕觀看完整中英雙語歌詞！\n喜歡這支 MV 的話，歡迎按讚、訂閱頻道，留言告訴我你家貓咪最愛黏在你哪一件衣服上 🐱",
     "hashtags": [
       "KoKo",
       "你穿什麼我都搭",
@@ -33,7 +35,7 @@
     "enabled": true,
     "publish_at": "",
     "title": "KoKo《你穿什麼，我都搭 (I'm a Calico)》台北三花貓高訂實拍 MV 精華版 🐾 #Shorts",
-    "caption": "你穿黑的，我送你白的；你穿白的，我送你黑的——Baby, I'm a calico! 🐾✨\n\n🎬 完整版 3:21 官方 MV 看這裡：\nhttps://www.youtube.com/watch?v=BbWVQP1ugJA\n\n家裡的三花貓擬人化身台北高訂巨星 KoKo，黑白反轉換裝＋台北 101 夜景熱舞＋敲金罐罐「請問有人要開罐罐嗎？」🐱",
+    "caption": "你穿黑的，我送你白的；你穿白的，我送你黑的——Baby, I'm a calico! 🐾✨\n\n家裡的三花貓擬人化身台北高訂巨星 KoKo，黑白反轉換裝＋台北 101 夜景＋金光隧道超模貓步＋敲金罐罐「請問有人要開罐罐嗎？」🐱",
     "hashtags": [
       "KoKo",
       "你穿什麼我都搭",
@@ -48,7 +50,7 @@
   },
   "facebook": {
     "enabled": false,
-    "publish_at": "2026-12-29T19:30:00+08:00",
+    "publish_at": "2026-12-30T19:30:00+08:00",
     "title": "KoKo《你穿什麼，我都搭 (I'm a Calico)》Official MV",
     "caption": "你穿黑的，我送你白的；你穿白的，我送你黑的——Baby, I'm a calico! 🐾✨",
     "hashtags": [
@@ -60,7 +62,7 @@
   },
   "threads": {
     "enabled": false,
-    "publish_at": "2026-12-29T21:00:00+08:00",
+    "publish_at": "2026-12-30T21:00:00+08:00",
     "title": "KoKo《你穿什麼，我都搭 (I'm a Calico)》Official MV",
     "caption": "你穿黑的，我送你白的；你穿白的，我送你黑的——Baby, I'm a calico! 🐾✨",
     "hashtags": [
@@ -72,7 +74,7 @@
   },
   "x": {
     "enabled": false,
-    "publish_at": "2026-12-29T20:00:00+08:00",
+    "publish_at": "2026-12-30T20:00:00+08:00",
     "title": "KoKo《你穿什麼，我都搭 (I'm a Calico)》Official MV",
     "caption": "Baby, I'm a calico! 🐾✨",
     "hashtags": [
